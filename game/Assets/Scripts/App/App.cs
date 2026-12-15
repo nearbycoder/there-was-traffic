@@ -1,4 +1,5 @@
 using System;
+using System.IO;
 using UnityEngine;
 
 namespace Traffic;
@@ -69,7 +70,7 @@ public sealed class App : MonoBehaviour
 
     static Save Read()
     {
-        string text = PlayerPrefs.GetString(Key, ""); if (text.Length == 0) text = PlayerPrefs.GetString(Spare, "");
+        string text = Get(Key); if (text.Length == 0) text = Get(Spare);
         return Save.FromText(text);
     }
 
@@ -77,9 +78,37 @@ public sealed class App : MonoBehaviour
     {
         sinceSave = 0; if (wiped || Game == null) return;
         Game.S.Extra["left"] = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString(System.Globalization.CultureInfo.InvariantCulture);
-        string now = PlayerPrefs.GetString(Key, ""); if (now.Length > 0) PlayerPrefs.SetString(Spare, now);
-        PlayerPrefs.SetString(Key, Game.S.ToText()); PlayerPrefs.Save();
+        string now = Get(Key); if (now.Length > 0) Put(Spare, now);
+        Put(Key, Game.S.ToText()); PlayerPrefs.Save();
     }
+
+#if UNITY_STANDALONE_LINUX && !UNITY_EDITOR
+    // Unity 7's first beta keeps the preferences of every Linux game in the same "unknown/unknown" folder. The progress gets a place of its own, ~/.local/share/there-was-traffic, and the preferences stay the backup.
+    static string At(string key) => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData, Environment.SpecialFolderOption.Create), "there-was-traffic", key == Key ? "save.txt" : "save-before.txt");
+
+    static string Get(string key)
+    {
+        try { if (File.Exists(At(key))) return File.ReadAllText(At(key)); } catch (Exception e) { Debug.LogWarning("The save could not be read: " + e.Message); }
+        return PlayerPrefs.GetString(key, "");
+    }
+
+    static void Put(string key, string text)
+    {
+        PlayerPrefs.SetString(key, text);
+        try { Directory.CreateDirectory(Path.GetDirectoryName(At(key))); string fresh = At(key) + ".new"; File.WriteAllText(fresh, text); if (File.Exists(At(key))) File.Replace(fresh, At(key), null); else File.Move(fresh, At(key)); }
+        catch (Exception e) { Debug.LogWarning("The save could not be written: " + e.Message); }
+    }
+
+    static void Drop(string key)
+    {
+        PlayerPrefs.DeleteKey(key);
+        try { File.Delete(At(key)); } catch (Exception e) { Debug.LogWarning("The save could not be removed: " + e.Message); }
+    }
+#else
+    static string Get(string key) => PlayerPrefs.GetString(key, "");
+    static void Put(string key, string text) => PlayerPrefs.SetString(key, text);
+    static void Drop(string key) => PlayerPrefs.DeleteKey(key);
+#endif
 
     /// <summary>One vehicle for every two and a half minutes away, up to a decent jam.</summary>
     static int Returned(Save s)
@@ -90,7 +119,7 @@ public sealed class App : MonoBehaviour
 
     public void StartOver()
     {
-        wiped = true; PlayerPrefs.DeleteKey(Key); PlayerPrefs.DeleteKey(Spare); PlayerPrefs.Save(); Me = null;
+        wiped = true; Drop(Key); Drop(Spare); PlayerPrefs.Save(); Me = null;
         UnityEngine.SceneManagement.SceneManager.LoadScene(0); Boot2();
     }
 

@@ -41,7 +41,7 @@ game.Opened += (vehicle, by, cargo) => …;  game.LaneOpened += …;  game.Found
 - **`Content`** holds all words and tables: cargo, vehicles, drivers, signs, the Shell, flowers, citations, messages. **`Balance`** holds all numbers. [Pacing.md](Pacing.md) explains them.
 - **`Stats`** works out everything that follows from signs, the Shell, flowers and citations, once after every change.
 - **Queues** never grow without end: from the thirteenth vehicle on, newcomers climb onto those that are waiting. A stack of five still drops five things.
-- **`Save`** is a list of plain lines that is read without reflection. Unknown lines are kept, broken numbers are repaired.
+- **`Save`** is a list of plain lines that is read without reflection. Unknown lines are kept, broken numbers are repaired. `App` keeps it in Unity's preferences, together with the one before it. On Linux, the first beta of Unity 7 files the preferences of every game under `unknown/unknown`, so there the save is a file of its own in `~/.local/share/there-was-traffic`.
 - `Cargo.View` and `Vehicle.View` belong to the world. Cargo without a view is collected at once after loading, because nobody could ever pick it up.
 
 ## The street

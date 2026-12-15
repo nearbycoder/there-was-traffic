@@ -15,6 +15,6 @@ du -sh "$site" | cut -f1
 origin=$(git remote get-url origin) from=$(git rev-parse --short HEAD)
 git -C "$site" init -q -b gh-pages
 git -C "$site" add -A
-git -C "$site" -c user.name="$(git log -1 --format=%an)" -c user.email="$(git log -1 --format=%ae)" commit -q -m "Site from $from"   # the same author as the last commit here
+git -C "$site" -c user.name="$(git log -1 --format=%an)" -c user.email="$(git log -1 --format=%ae)" commit -q -m "Site from $from" -m "$(git log -1 --format='%(trailers:only,unfold)')"   # the same authors as the last commit here
 git -C "$site" push -q --force "$origin" gh-pages
 rm -rf "$site/.git"
