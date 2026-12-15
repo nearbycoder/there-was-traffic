@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>There Was Traffic</title>
+  <meta name="description" content="A snail is late for a date across the street. You have the crosswalk button. Play There Was Traffic in your browser, free.">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#2b1a3f">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Traffic">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="icon" href="./icons/favicon-64.png">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="stylesheet" href="./page.css">
+</head>
+<body>
+  <main id="game">
+    <canvas id="canvas" tabindex="0" aria-label="There Was Traffic. Press the button with a click, a tap or the space bar. Numbers 1 to 9 buy upgrades. Escape opens the settings."></canvas>
+    <div id="boot">
+      <img id="logo" src="./boot/logo.webp" alt="There Was Traffic">
+      <div id="road" role="progressbar" aria-label="Loading the game" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <img id="cafe" src="./boot/cafe.webp" alt="">
+        <div id="lane"></div>
+        <div id="trail"></div>
+        <img id="otto" src="./boot/otto.webp" alt="">
+      </div>
+      <p id="message" role="status">Loading. A snail is carrying it.</p>
+      <button id="retry" hidden>Try again</button>
+      <noscript>This game needs JavaScript.</noscript>
+    </div>
+  </main>
+  <div id="probe" aria-hidden="true"></div>
+  <script>
+    window.build = {
+      loader: "Build/{{{ LOADER_FILENAME }}}",
+      size: 0,
+      config: {
+        dataUrl: "Build/{{{ DATA_FILENAME }}}",
+        frameworkUrl: "Build/{{{ FRAMEWORK_FILENAME }}}",
+        codeUrl: "Build/{{{ CODE_FILENAME }}}",
+        streamingAssetsUrl: "StreamingAssets",
+        companyName: {{{ JSON.stringify(COMPANY_NAME) }}},
+        productName: {{{ JSON.stringify(PRODUCT_NAME) }}},
+        productVersion: {{{ JSON.stringify(PRODUCT_VERSION) }}}
+      }
+    }
+  </script>
+  <script src="./page.js"></script>
+</body>
+</html>

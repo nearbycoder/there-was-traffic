@@ -1,0 +1,10 @@
+numpy
+pillow
+scipy
+shapely
+skia-python
+soundfile
+fonttools
+brotli
+imagequant
+lz4

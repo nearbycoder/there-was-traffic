@@ -1,0 +1,302 @@
+/* The Lost & Found: an office with pigeonholes. The places of the big parts are set in LostSheet.Lay, the wood is drawn in code. */
+
+.lost-fill { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+.lost-room { position: absolute; left: -200px; top: -200px; right: -200px; bottom: -200px; }
+.lost-front { position: absolute; }
+.lost-view { position: absolute; translate: 0 40px; transition-property: translate; transition-duration: 360ms; transition-timing-function: ease-out-back; }
+.sheet.in .lost-view { translate: 0 0; }
+.lost-wall { width: 100%; }
+.lost-bay { position: absolute; }
+
+/* ---- a pigeonhole ------------------------------------------------------------------------------ */
+
+.lost-box { position: absolute; }
+.lost-well { position: absolute; left: 2px; right: 2px; top: 2px; bottom: 36px; transition-property: -unity-background-image-tint-color; transition-duration: 180ms; }
+.lost-in-bike .lost-well { -unity-background-image-tint-color: rgb(66, 180, 196); }
+.lost-in-road .lost-well { -unity-background-image-tint-color: rgb(102, 120, 212); }
+.lost-in-rail .lost-well { -unity-background-image-tint-color: rgb(170, 74, 118); }
+.lost-in-water .lost-well { -unity-background-image-tint-color: rgb(58, 146, 250); }
+.lost-in-runway .lost-well { -unity-background-image-tint-color: rgb(188, 104, 196); }
+.lost-in-stars .lost-well { -unity-background-image-tint-color: rgb(96, 80, 226); }
+.lost-inside { position: absolute; left: 5px; right: 5px; top: 5px; bottom: 39px; border-radius: 10px; }
+.lost-depth { position: absolute; left: 0; right: 0; top: 0; bottom: 0; border-radius: 10px; box-shadow: inset 6px 9px 0 0 rgba(32, 12, 52, 0.34); }
+.lost-floor { position: absolute; left: 0; right: 0; height: 14px; bottom: 0; border-radius: 0 0 9px 9px; background-color: rgba(255, 241, 210, 0.22); }
+/* The light falls on the back wall only, between the shade and the floor. So it can be cut off straight: browsers cannot cut with round corners. */
+.lost-glow { position: absolute; left: 6px; right: 1px; top: 9px; bottom: 14px; overflow: hidden; display: none; }
+.lost-rays { position: absolute; left: -45%; width: 190%; aspect-ratio: 1; top: 50%; translate: 0 -50%; -unity-background-image-tint-color: rgba(255, 255, 236, 0.85); }
+.lost-ring { position: absolute; left: 1px; right: 1px; top: 1px; bottom: 35px; border-width: 4px; border-color: #fffdf6; border-radius: 15px; display: none; }
+.lost-hold { position: absolute; left: 5%; right: 5%; top: 8px; bottom: 43px; transform-origin: 50% 100%; transition-property: scale; transition-duration: 110ms; transition-timing-function: ease-out-back; }
+.lost-box:hover .lost-hold { scale: 1.07; }
+.lost-box:active .lost-hold { scale: 0.9; transition-duration: 50ms; }
+.lost-shadow { position: absolute; left: 10%; right: 10%; height: 12px; bottom: -3px; border-radius: 50%; background-color: rgba(32, 12, 52, 0.36); }
+.lost-thing { position: absolute; left: 0; right: 0; top: 0; bottom: 2px; background-position: bottom center; transform-origin: 50% 100%; }
+.lost-ask { position: absolute; left: 0; right: 0; top: 24%; font-size: 44px; color: rgba(255, 241, 210, 0.7); -unity-text-align: middle-center; display: none; }
+.lost-stamp { position: absolute; -unity-background-image-tint-color: rgb(150, 205, 190); left: 1%; right: 1%; top: 6px; bottom: 40px; opacity: 0; rotate: -5deg; }
+.lost-stamp.lost-in { opacity: 1; scale: 1; transition-property: opacity, scale; transition-duration: 110ms; transition-timing-function: ease-in; }
+.lost-stamp.lost-up { opacity: 0; scale: 2.8; transition-duration: 0ms; }
+
+.lost-unknown .lost-thing { -unity-background-image-tint-color: rgba(8, 0, 20, 0.46); }
+.lost-unknown .lost-ask { display: flex; }
+.lost-ready .lost-well { -unity-background-image-tint-color: rgb(255, 250, 150); }
+.lost-ready .lost-glow { display: flex; }
+.lost-ready .lost-inside { background-color: #ffd23c; }
+.lost-ready .lost-depth { opacity: 0.5; }
+.lost-claimed .lost-inside { background-color: rgba(255, 246, 224, 0.66); }
+.lost-claimed .lost-thing { opacity: 0.5; }
+.lost-claimed .lost-shadow, .lost-claimed .lost-floor { opacity: 0.4; }
+.lost-claimed .lost-depth { opacity: 0.45; }
+.lost-chosen .lost-ring { display: flex; }
+
+/* ---- how many ----------------------------------------------------------------------------------- */
+
+.lost-pill { position: absolute; left: 14%; right: 14%; bottom: 6px; height: 24px; flex-direction: row; align-items: center; justify-content: center; }
+.lost-pill-well { position: absolute; left: 0; right: 0; top: 0; bottom: 0; border-width: 2.6px; border-color: var(--ink); border-radius: 12px; background-color: #f3e2bb; }
+.lost-pill-fill { height: 100%; min-width: 14px; border-radius: 9px; background-color: #93dc55; }
+.lost-pill-number { font-size: 15px; color: var(--ink); }
+.lost-pill-glass { width: 18px; height: 20px; margin-left: 3px; display: none; }
+.lost-ready .lost-pill-well { background-color: #ffd035; border-bottom-width: 5px; }
+.lost-ready .lost-pill-fill { background-color: rgba(0, 0, 0, 0); }
+.lost-ready .lost-pill { height: 30px; bottom: 2px; left: 8%; right: 8%; padding-bottom: 2px; }
+.lost-ready .lost-pill-number { font-size: 19px; }
+.lost-ready .lost-pill-glass, .lost-claimed .lost-pill-glass { display: flex; }
+.lost-claimed .lost-pill { opacity: 0.8; }
+
+/* ---- a bay -------------------------------------------------------------------------------------- */
+
+.lost-sign { position: absolute; left: 4px; top: -5px; width: 54px; height: 54px; }
+.lost-plate { position: absolute; left: 66px; top: 7px; height: 28px; padding: 0 12px 1px 12px; justify-content: center; border-width: 2.6px; border-bottom-width: 4px; border-color: var(--ink); border-radius: 6px; background-color: #dba54d; }
+.lost-plate-name { font-size: 17px; white-space: nowrap; }
+.lost-rule { position: absolute; right: 10px; top: 9px; height: 28px; flex-direction: row; align-items: center; }
+.lost-rule-text { font-size: 14px; color: #f9e0b8; }
+.lost-rule-glass { width: 18px; height: 20px; margin-left: 4px; }
+.lost-shutter { position: absolute; overflow: hidden; display: none; }
+.lost-shut .lost-shutter, .lost-rolling .lost-shutter { display: flex; }
+.lost-roll { position: absolute; left: 1px; right: 1px; top: 0; bottom: 2px; align-items: center; justify-content: center; translate: 0 0; transition-property: translate; transition-duration: 620ms; transition-timing-function: ease-in-out; }
+.lost-rolling .lost-roll { translate: 0 -104%; }
+.lost-note { max-width: 74%; padding: 12px 22px 16px 22px; rotate: -2deg; -unity-slice-scale: 0.6px; }
+.lost-note-text { font-size: 17px; -unity-text-align: middle-center; }
+.lost-shut .lost-box { visibility: hidden; }
+.lost-shut .lost-rule { display: none; }
+.lost-rest .lost-box { opacity: 0.75; }
+
+/* ---- the tag ------------------------------------------------------------------------------------ */
+
+.lost-tag { position: absolute; right: 34px; top: 80px; width: 258px; height: 414px; transform-origin: 50% 3%; rotate: 30deg; translate: 60px -50px; transition-property: rotate, translate; transition-duration: 640ms; transition-delay: 100ms; transition-timing-function: ease-out-back; }
+.sheet.in .lost-tag { rotate: 0deg; translate: 0 0; }
+.lost-tag-body { position: absolute; left: 0; top: 0; right: 0; bottom: 0; align-items: center; transform-origin: 50% 3%; padding-top: 126px; }
+.lost-tag-back { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background-size: 100% 100%; }
+.lost-tag-pic { width: 124px; height: 120px; }
+.lost-tag-dark { -unity-background-image-tint-color: rgb(30, 18, 44); }
+.lost-tag-ask { position: absolute; left: 0; right: 0; top: 0; bottom: 0; -unity-text-align: middle-center; font-size: 50px; color: #fff1d2; display: none; }
+.lost-tag-dark .lost-tag-ask { display: flex; }
+.lost-tag-words { align-items: center; align-self: stretch; padding: 4px 20px 0 20px; }
+.lost-tag-name { align-self: stretch; height: 28px; font-size: 23px; -unity-text-auto-size: best-fit 14px 23px; white-space: nowrap; -unity-text-align: middle-center; }
+.lost-tag-line { font-size: 14px; color: var(--soft); -unity-text-align: upper-center; min-height: 36px; }
+.lost-tag-foot { flex-direction: row; flex-wrap: wrap; align-items: center; align-self: stretch; margin-top: 2px; }
+.lost-tag-sign { width: 42px; height: 42px; margin-right: 7px; }
+.lost-tag-where { flex-grow: 1; flex-shrink: 1; flex-basis: 100px; }
+.lost-tag-lane { font-size: 16px; white-space: nowrap; }
+.lost-tag-ever { font-size: 13px; color: var(--soft); margin-top: -1px; white-space: nowrap; }
+.lost-tag-bar { width: 100%; height: 29px; margin-top: 8px; flex-direction: row; justify-content: center; align-items: center; }
+.lost-tag-count { font-size: 16px; white-space: nowrap; }
+.lost-tag-glass { width: 18px; height: 20px; margin-left: 3px; display: none; }
+.lost-tag-ready .lost-pill-well { background-color: #ffd035; border-bottom-width: 5px; }
+.lost-tag-ready .lost-tag-bar { height: 36px; margin-top: 4px; padding-bottom: 3px; transition-property: scale; transition-duration: 90ms; }
+.lost-tag-ready .lost-tag-body:hover .lost-tag-bar { scale: 1.06; }
+.lost-tag-ready .lost-tag-body:active .lost-tag-bar { scale: 0.93; }
+.lost-tag-ready .lost-pill-fill { background-color: rgba(0, 0, 0, 0); }
+.lost-tag-ready .lost-tag-glass { display: flex; }
+.lost-tag-ready .lost-tag-count { font-size: 19px; }
+.lost-tag-ready .lost-pill-well { border-radius: 13px; }
+
+/* ---- everything in front ------------------------------------------------------------------------- */
+
+.lost-clerk { position: absolute; right: 168px; bottom: 98px; width: 150px; height: 190px; translate: 0 100%; transition-property: translate; transition-duration: 420ms; transition-delay: 240ms; transition-timing-function: ease-out-back; }
+.sheet.in .lost-clerk { translate: 0 0; }
+.lost-bubble { position: absolute; right: 10px; bottom: 226px; width: 198px; height: 96px; padding: 9px 16px 19px 27px; justify-content: center; transform-origin: 12% 100%; scale: 0; transition-property: scale; transition-duration: 220ms; transition-timing-function: ease-out-back; }
+.lost-bubble.lost-in { scale: 1; }
+.lost-bubble-text { font-size: 16px; -unity-text-align: middle-center; }
+/* A small window: the tag hangs lower than he would like to talk. */
+.lost-short .lost-bubble { bottom: 206px; height: 86px; padding: 5px 14px 17px 25px; } .lost-mute .lost-bubble { display: none; }
+.lost-bell { position: absolute; right: 64px; bottom: 90px; width: 84px; height: 56px; transform-origin: 50% 100%; translate: 0 70px; transition-property: translate; transition-duration: 420ms; transition-delay: 120ms; transition-timing-function: ease-out-back; }
+.sheet.in .lost-bell { translate: 0 0; }
+.lost-desk { position: absolute; left: -200px; right: -200px; bottom: -200px; height: 308px; translate: 0 70px; transition-property: translate; transition-duration: 300ms; transition-timing-function: ease-out-back; }
+.sheet.in .lost-desk { translate: 0 0; }
+.lost-found { position: absolute; left: 60px; bottom: 24px; height: 42px; padding: 0 20px 2px 20px; justify-content: center; border-width: 3px; border-bottom-width: 5px; border-color: var(--ink); border-radius: 8px; background-color: #dba54d; translate: 0 70px; transition-property: translate; transition-duration: 360ms; transition-timing-function: ease-out-back; }
+.sheet.in .lost-found { translate: 0 0; }
+.lost-found-text { font-size: 20px; white-space: nowrap; }
+.lost-offer { position: absolute; left: 50%; bottom: 8px; translate: -50% 150%; transition-property: translate; transition-duration: 300ms; transition-timing-function: ease-in-out; }
+.lost-offer.lost-in { translate: -50% 0; transition-timing-function: ease-out-back; }
+.lost-all { height: 66px; flex-direction: row; align-items: center; justify-content: center; padding: 0 26px 8px 26px; -unity-slice-scale: 0.9px; }
+.lost-all-name { font-size: 25px; white-space: nowrap; }
+.lost-all-pays { flex-direction: row; align-items: center; margin-left: 14px; }
+.lost-all-glass { width: 28px; height: 32px; margin-left: 4px; }
+.lost-title { position: absolute; top: -8px; left: 50%; translate: -50% -125%; align-items: center; transition-property: translate; transition-duration: 460ms; transition-delay: 60ms; transition-timing-function: ease-out-back; }
+.sheet.in .lost-title { translate: -50% 0; }
+.lost-title-card { flex-direction: row; align-items: center; -unity-slice-scale: 0.84px; height: 70px; margin-top: 22px; padding: 0 30px 6px 24px; }
+.lost-title-icon { width: 46px; height: 46px; margin-right: 10px; }
+.lost-title-name { font-size: 30px; color: var(--white); white-space: nowrap; }
+.lost-chain { position: absolute; top: -60px; height: 92px; width: 7px; border-left-width: 2.5px; border-right-width: 2.5px; border-color: var(--ink); background-color: #a9b4cb; }
+.lost-chain-a { left: 22%; } .lost-chain-b { right: 22%; }
+.lost-purse { position: absolute; left: 24px; top: 14px; height: 56px; min-width: 110px; flex-direction: row; align-items: center; padding: 0 24px 4px 58px; }
+.lost-purse-glass { position: absolute; left: 6px; top: 1px; width: 48px; height: 50px; }
+.lost-purse-number { font-size: 30px; color: #eadcff; white-space: nowrap; }
+.lost-cross { position: absolute; right: 14px; top: 12px; width: 54px; height: 55px; align-items: center; justify-content: center; padding-bottom: 5px; }
+
+/* ---- upright --------------------------------------------------------------------------------------- */
+
+.tall .lost-well { left: 1px; right: 1px; top: 1px; bottom: 23px; -unity-slice-scale: 0.82px; }
+.tall .lost-inside { left: 4px; right: 4px; top: 4px; bottom: 26px; }
+.tall .lost-depth { box-shadow: inset 4px 6px 0 0 rgba(32, 12, 52, 0.34); }
+.tall .lost-floor { height: 10px; }
+.tall .lost-glow { left: 4px; top: 6px; bottom: 10px; }
+.tall .lost-ring { left: 0; right: 0; top: 0; bottom: 22px; border-width: 3.4px; }
+.tall .lost-hold { left: 4%; right: 4%; top: 4px; bottom: 28px; }
+.tall .lost-shadow { height: 9px; }
+.tall .lost-stamp { left: 0; right: 0; top: 2px; bottom: 25px; }
+.tall .lost-ask { font-size: 32px; top: 18%; }
+.tall .lost-pill { left: 8%; right: 8%; bottom: 3px; height: 18px; }
+.tall .lost-pill-well { border-width: 2.2px; border-radius: 9px; }
+.tall .lost-pill-number { font-size: 13px; }
+.tall .lost-pill-glass { width: 13px; height: 15px; }
+.tall .lost-ready .lost-pill { left: 3%; right: 3%; height: 23px; bottom: 0; }
+.tall .lost-ready .lost-pill-well { border-bottom-width: 4px; border-radius: 11px; }
+.tall .lost-ready .lost-pill-number { font-size: 16px; }
+.tall .lost-ready .lost-pill-glass { width: 15px; height: 17px; }
+.tall .lost-sign { left: 1px; top: -5px; width: 35px; height: 35px; }
+.tall .lost-plate { left: 41px; top: 3px; height: 20px; padding: 0 8px 4px 8px; border-width: 2px; border-bottom-width: 3px; border-radius: 5px; }
+.tall .lost-plate-name { font-size: 13px; }
+.tall .lost-rule { right: 7px; top: 4px; height: 19px; }
+.tall .lost-rule-text { font-size: 12px; }
+.tall .lost-rule-glass { width: 13px; height: 15px; }
+.tall .lost-note { padding: 8px 16px 11px 16px; max-width: 94%; -unity-slice-scale: 0.46px; }
+.tall .lost-note-text { font-size: 14px; }
+.tall .lost-tag { left: 6px; right: 6px; top: auto; bottom: 7px; width: auto; height: 120px; rotate: 0deg; translate: 0 130%; }
+.tall.root .sheet.in .lost-tag { translate: 0 0; }
+.tall .lost-tag-body { flex-direction: row; padding: 2px 13px 4px 86px; transform-origin: 4% 50%; }
+.tall .lost-tag-back { left: 50%; top: 50%; right: auto; bottom: auto; rotate: -90deg; -unity-slice-top: 288; -unity-slice-bottom: 60; -unity-slice-left: 60; -unity-slice-right: 60; -unity-slice-scale: 0.5px; }
+.tall .lost-tag-pic { width: 82px; height: 84px; }
+.tall .lost-tag-ask { font-size: 36px; }
+.tall .lost-tag-words { flex-grow: 1; flex-shrink: 1; align-items: flex-start; align-self: center; padding: 0 0 0 6px; }
+.tall .lost-tag-name { height: 23px; font-size: 18px; -unity-text-auto-size: best-fit 13px 18px; -unity-text-align: middle-left; }
+.tall .lost-tag-line { font-size: 12.5px; -unity-text-align: upper-left; min-height: 32px; }
+.tall .lost-tag-foot { margin-top: 2px; flex-wrap: nowrap; }
+.tall .lost-tag-where { flex-basis: auto; }
+.tall .lost-tag-sign { width: 28px; height: 28px; margin-right: 5px; }
+.tall .lost-tag-lane { font-size: 13px; }
+.tall .lost-tag-ever { font-size: 12px; }
+.tall .lost-tag-bar { width: 96px; height: 22px; margin-top: 0; }
+.tall .lost-tag-count { font-size: 13px; }
+.tall .lost-tag-ready .lost-tag-bar { height: 32px; width: 102px; margin-top: 0; }
+.tall .lost-tag-ready .lost-tag-count { font-size: 15.5px; }
+.tall .lost-desk { height: 338px; }
+.tall .lost-clerk { right: auto; left: 134px; bottom: 132px; width: 70px; height: 74px; }
+.tall .lost-bell, .low .lost-bell { display: none; }
+.tall .lost-bubble { left: 198px; right: 6px; bottom: 148px; width: auto; height: 54px; padding: 0 12px 10px 22px; -unity-slice-scale: 0.52px; }
+.tall .lost-bubble-text { font-size: 13px; }
+.tall .lost-found { left: 8px; bottom: 145px; height: 32px; padding: 0 12px 1px 12px; border-width: 2.6px; border-bottom-width: 4px; }
+.tall .lost-found-text { font-size: 15px; }
+.tall .lost-offer { left: auto; right: 8px; bottom: 138px; translate: 130% 0; }
+.tall .lost-offer.lost-in { translate: 0 0; }
+.tall .lost-all { height: 54px; padding: 0 16px 7px 16px; -unity-slice-scale: 0.72px; }
+.tall .lost-all-name { font-size: 19px; }
+.tall .lost-all-pays { margin-left: 8px; }
+.tall .lost-all-glass { width: 20px; height: 23px; margin-left: 3px; }
+.tall .lost-title { top: -14px; }
+.tall .lost-title-card { -unity-slice-scale: 0.64px; height: 54px; padding: 0 18px 5px 14px; }
+.tall .lost-title-icon { width: 34px; height: 34px; margin-right: 6px; }
+.tall .lost-title-name { font-size: 22px; }
+.tall .lost-purse { -unity-slice-scale: 0.8px; left: 6px; top: 8px; height: 44px; min-width: 70px; padding: 0 13px 3px 40px; }
+.tall .lost-purse-glass { left: 3px; top: 1px; width: 37px; height: 39px; }
+.tall .lost-purse-number { font-size: 22px; }
+.tall .lost-cross { right: 6px; top: 6px; width: 48px; height: 49px; }
+
+/* A short upright screen. */
+.tall .lost-tight .lost-tag { height: 104px; bottom: 6px; }
+.tall .lost-tight .lost-tag-pic { width: 74px; height: 76px; }
+.tall .lost-tight .lost-tag-name { height: 21px; }
+.tall .lost-tight .lost-tag-foot { margin-top: 0; }
+.tall .lost-tight .lost-desk { height: 320px; }
+.tall .lost-tight .lost-sign { top: -2px; }
+.tall .lost-tight .lost-clerk { bottom: 115px; width: 62px; height: 66px; }
+.tall .lost-tight .lost-found { bottom: 126px; }
+.tall .lost-tight .lost-bubble { bottom: 126px; }
+.tall .lost-tight .lost-offer { bottom: 120px; }
+.tall .lost-tight .lost-all { height: 48px; -unity-slice-scale: 0.65px; }
+
+/* A narrow one: the sign leaves room for a big number in the counter. */
+.tall .lost-narrow .lost-title-card { -unity-slice-scale: 0.58px; height: 50px; padding: 0 14px 5px 11px; }
+.tall .lost-narrow .lost-title-icon { width: 30px; height: 30px; margin-right: 5px; }
+.tall .lost-narrow .lost-title-name { font-size: 20px; }
+
+/* ---- a phone on its side ---------------------------------------------------------------------------- */
+
+.low .lost-well { left: 1px; right: 1px; top: 1px; bottom: 21px; -unity-slice-scale: 0.82px; }
+.low .lost-inside { left: 4px; right: 4px; top: 4px; bottom: 24px; }
+.low .lost-depth { box-shadow: inset 4px 6px 0 0 rgba(32, 12, 52, 0.34); }
+.low .lost-floor { height: 9px; }
+.low .lost-glow { left: 4px; top: 6px; bottom: 9px; }
+.low .lost-ring { left: 0; right: 0; top: 0; bottom: 20px; border-width: 3.2px; }
+.low .lost-hold { left: 4%; right: 4%; top: 4px; bottom: 25px; }
+.low .lost-shadow { height: 8px; }
+.low .lost-stamp { left: 0; right: 0; top: 2px; bottom: 22px; }
+.low .lost-ask { font-size: 32px; top: 18%; }
+.low .lost-pill { left: 8%; right: 8%; bottom: 2px; height: 17px; }
+.low .lost-pill-well { border-width: 2.1px; border-radius: 9px; }
+.low .lost-pill-number { font-size: 12px; }
+.low .lost-pill-glass { width: 12px; height: 14px; }
+.low .lost-ready .lost-pill { left: 3%; right: 3%; height: 21px; bottom: 0; }
+.low .lost-ready .lost-pill-well { border-bottom-width: 3.6px; border-radius: 10px; }
+.low .lost-ready .lost-pill-number { font-size: 14.5px; }
+.low .lost-ready .lost-pill-glass { width: 14px; height: 16px; }
+.low .lost-sign { left: 1px; top: -4px; width: 31px; height: 31px; }
+.low .lost-plate { left: 36px; top: 2px; height: 19px; padding: 0 7px 4px 7px; border-width: 2px; border-bottom-width: 3px; border-radius: 5px; }
+.low .lost-plate-name { font-size: 12px; }
+.low .lost-rule { right: 6px; top: 3px; height: 18px; }
+.low .lost-rule-text { font-size: 11px; }
+.low .lost-rule-glass { width: 12px; height: 13px; margin-left: 3px; }
+.low .lost-note { padding: 7px 14px 10px 14px; max-width: 94%; -unity-slice-scale: 0.43px; }
+.low .lost-note-text { font-size: 13px; }
+.low .lost-tag { right: 6px; top: 46px; width: 156px; height: 254px; }
+.low .lost-tag-body { padding-top: 75px; }
+.low .lost-tag-pic { width: 66px; height: 63px; }
+.low .lost-tag-ask { font-size: 30px; }
+.low .lost-tag-words { padding: 2px 13px 0 13px; }
+.low .lost-tag-name { height: 19px; font-size: 15px; -unity-text-auto-size: best-fit 11px 15px; }
+.low .lost-tag-line { font-size: 11px; min-height: 28px; }
+.low .lost-tag-foot { margin-top: 3px; flex-wrap: wrap; justify-content: center; }
+.low .lost-tag-sign { width: 22px; height: 22px; margin-right: 4px; }
+.low .lost-tag-where { flex-grow: 0; flex-basis: auto; }
+.low .lost-tag-lane { display: none; }
+.low .lost-tag-ever { font-size: 11px; }
+.low .lost-tag-bar { width: 112px; height: 19px; margin-top: 3px; }
+.low .lost-tag-count { font-size: 12px; }
+.low .lost-tag-glass { width: 13px; height: 15px; }
+.low .lost-tag-ready .lost-tag-bar { width: 124px; height: 28px; margin-top: 1px; }
+.low .lost-tag-ready .lost-tag-count { font-size: 15px; }
+.low .lost-desk { left: auto; width: 368px; height: 262px; }
+.low .lost-clerk { right: 42px; bottom: 56px; width: 84px; height: 92px; }
+.low .lost-bubble { display: none; }
+.low .lost-found { left: auto; right: 62px; top: 8px; bottom: auto; height: 28px; padding: 0 11px 1px 11px; border-width: 2.2px; border-bottom-width: 3.4px; }
+.low .lost-found-text { font-size: 14px; }
+.low .lost-offer { left: auto; right: 6px; bottom: 4px; translate: 0 130%; }
+.low .lost-offer.lost-in { translate: 0 0; }
+.low .lost-all { width: 156px; height: 46px; padding: 0 6px 6px 6px; -unity-slice-scale: 0.62px; }
+.low .lost-all-name { font-size: 16px; }
+.low .lost-all-pays { margin-left: 6px; }
+.low .lost-all-glass { width: 17px; height: 20px; margin-left: 2px; }
+.low .lost-title { top: -19px; }
+.low .lost-title-card { -unity-slice-scale: 0.54px; height: 44px; padding: 0 18px 5px 14px; }
+.low .lost-title-icon { width: 29px; height: 29px; margin-right: 6px; }
+.low .lost-title-name { font-size: 19px; }
+.low .lost-purse { -unity-slice-scale: 0.72px; left: 8px; top: 3px; height: 38px; min-width: 70px; padding: 0 14px 3px 36px; }
+.low .lost-purse-glass { left: 4px; top: 1px; width: 31px; height: 33px; }
+.low .lost-purse-number { font-size: 20px; }
+.low .lost-cross { right: 8px; top: 2px; width: 44px; height: 45px; }
+.low .lost-cross .cross-pic { width: 24px; height: 24px; }
+
+/* A small phone on its side. */
+.low .lost-tight .lost-tag { top: 42px; height: 238px; }
+.low .lost-tight .lost-tag-body { padding-top: 68px; }
+.low .lost-tight .lost-tag-pic { height: 58px; }
+.low .lost-tight .lost-clerk { width: 68px; height: 74px; right: 50px; }

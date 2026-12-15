@@ -1,0 +1,17 @@
+There Was Traffic, the browser version
+
+Browsers do not run the game straight from a folder. Put these files on a web server and open index.html there.
+On your own computer this is enough:
+
+    cd ThereWasTraffic-Web
+    python3 -m http.server
+
+Then open http://localhost:8000
+
+Any static host works (GitHub Pages, itch.io, your own server). The game needs WebGL 2 and WebAssembly, which every
+current browser has. Two things make it start faster:
+
+  - send Build/*.wasm with the type application/wasm
+  - let the server compress .wasm and .js while sending
+
+Progress is kept in the browser. Clearing the site's data removes it.

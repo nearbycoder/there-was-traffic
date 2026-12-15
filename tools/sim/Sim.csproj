@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Plays the whole game with simulated people, and runs the Core tests without Unity. See docs/Pacing.md. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>12</LangVersion>
+    <RootNamespace>Traffic.Sim</RootNamespace>
+    <AssemblyName>sim</AssemblyName>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <UseAppHost>false</UseAppHost>
+    <NuGetAudit>false</NuGetAudit>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <ServerGarbageCollection>false</ServerGarbageCollection>
+    <TieredPGO>true</TieredPGO>
+    <Core>$(MSBuildThisFileDirectory)../../game/Assets/Scripts/Core</Core>
+    <CoreTests>$(MSBuildThisFileDirectory)../../game/Assets/Tests/Core</CoreTests>
+    <!-- The NUnit that comes with the Unity whose SDK builds this, so the tests meet the same one here and in the editor. -->
+    <UnityNUnit>$(NetCoreRoot)/../../PackageManager/BuiltInPackages/com.unity.ext.nunit/net472/unity-custom/nunit.framework.dll</UnityNUnit>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(Core)/**/*.cs" LinkBase="Core" />
+    <Compile Include="$(CoreTests)/**/*.cs" LinkBase="Tests" />
+  </ItemGroup>
+  <ItemGroup>
+    <Reference Include="nunit.framework" Condition="Exists('$(UnityNUnit)')">
+      <HintPath>$(UnityNUnit)</HintPath>
+    </Reference>
+    <PackageReference Include="NUnit" Version="3.14.0" Condition="!Exists('$(UnityNUnit)')" />
+  </ItemGroup>
+</Project>

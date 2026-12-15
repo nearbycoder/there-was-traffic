@@ -1,0 +1,125 @@
+/* Citations: a windscreen full of tickets. The car is drawn in code (TicketCar.cs), its sizes and places are set in TicketSheet.Lay. */
+
+.ticket-fill { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+.ticket-layer { position: absolute; left: -200px; top: -200px; right: -200px; bottom: -200px; }
+.ticket-car { position: absolute; left: 0; top: 0; right: 0; bottom: 0; translate: 0 45%; transition-property: translate; transition-duration: 420ms; transition-timing-function: ease-out-back; }
+.sheet.in .ticket-car { translate: 0 0; }
+.ticket-glass { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+.ticket-view { position: absolute; }
+.ticket-pane { width: 100%; }
+.ticket-knock { position: absolute; }
+.ticket-driver { position: absolute; }
+
+/* ---- a ticket ----------------------------------------------------------------------------------- */
+
+.ticket-slip { position: absolute; }
+.ticket-tilt { position: absolute; left: 0; top: 0; right: 0; bottom: 0; transition-property: scale; transition-duration: 110ms; transition-timing-function: ease-out-back; }
+.ticket-slip:hover .ticket-tilt { scale: 1.045; }
+.ticket-slip:active .ticket-tilt { scale: 0.96; transition-duration: 50ms; }
+.ticket-body, .ticket-copy, .ticket-real { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+/* A ticket on its way to the glass, and the stamp on its way to the ticket. */
+.ticket-real, .ticket-stamp { transition-property: scale, opacity; transition-duration: 110ms; transition-timing-function: ease-in; }
+.ticket-up { scale: 2.3; opacity: 0; transition-duration: 0ms; }
+/* Paper behind the picture: where its nine slices meet, a crooked picture has tiny holes. */
+.ticket-under { position: absolute; left: 12px; top: 12px; right: 12px; bottom: 12px; background-color: #ffe9a6; }
+.ticket-paper { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background-size: 100% 100%; -unity-slice-left: 122; -unity-slice-right: 100; -unity-slice-top: 62; -unity-slice-bottom: 136; -unity-slice-scale: 0.784px; }
+.ticket-slip-name { position: absolute; left: 70px; right: 16px; top: 3px; height: 28px; font-size: 19.5px; -unity-text-auto-size: best-fit 13px 19.5px; white-space: nowrap; -unity-text-align: middle-left; color: var(--white); }
+.ticket-slip-words { position: absolute; left: 71px; right: 66px; top: 34px; bottom: 10px; justify-content: center; }
+.ticket-slip-what { font-size: 15px; color: #4d3b6d; }
+.ticket-slip-long { font-size: 14px; }
+.ticket-copy .ticket-slip-name { color: #3f4e9c; }
+.ticket-copy .ticket-slip-what { color: #4757a6; }
+.ticket-copy .ticket-slip-words { right: 16px; }
+.ticket-bar { height: 20px; margin-top: 5px; justify-content: center; align-items: center; }
+.ticket-bar-well { position: absolute; left: 0; top: 0; right: 0; bottom: 0; border-width: 2px; border-color: #5a6bb5; border-radius: 10px; background-color: #eef2fd; }
+.ticket-bar-fill { height: 100%; min-width: 14px; border-radius: 8px; background-color: #9db4f5; }
+.ticket-bar-count { font-size: 13.5px; color: #3f4e9c; }
+.ticket-stamp { position: absolute; right: 5px; bottom: 13px; width: 58px; height: 58px; border-radius: 29px; border-width: 3px; border-color: rgba(18, 133, 95, 0.95); background-color: #ffe9a6; align-items: center; justify-content: center; rotate: -14deg; }
+.ticket-stamp-text { font-size: 20px; color: #12855f; }
+.ticket-flag { position: absolute; left: 3px; top: -9px; width: 54px; height: 55px; rotate: -10deg; }
+
+/* Bigger tickets, for very wide and for squarish screens. */
+.ticket-big .ticket-paper { -unity-slice-scale: 0.91px; }
+.ticket-big .ticket-slip-name { left: 81px; right: 18px; top: 4px; height: 32px; font-size: 22.5px; -unity-text-auto-size: best-fit 14px 22.5px; }
+.ticket-big .ticket-slip-words { left: 82px; right: 77px; top: 39px; bottom: 12px; }
+.ticket-big .ticket-slip-what { font-size: 17px; } .ticket-big .ticket-slip-long { font-size: 16px; }
+.ticket-big .ticket-copy .ticket-slip-words { right: 18px; }
+.ticket-big .ticket-bar { height: 23px; margin-top: 6px; }
+.ticket-big .ticket-bar-count { font-size: 15.5px; }
+.ticket-big .ticket-stamp { right: 6px; bottom: 15px; width: 67px; height: 67px; border-radius: 34px; }
+.ticket-big .ticket-stamp-text { font-size: 23px; }
+.ticket-big .ticket-flag { width: 62px; height: 63px; }
+
+/* ---- the car ------------------------------------------------------------------------------------- */
+
+.ticket-wiper { position: absolute; }
+.ticket-title { position: absolute; top: 12px; left: 50%; translate: -50% 0; height: 78px; flex-direction: row; align-items: center; padding: 0 32px 7px 26px; -unity-slice-scale: 0.9px; }
+.ticket-title-icon { width: 50px; height: 50px; margin-right: 10px; }
+.ticket-title-name { font-size: 33px; white-space: nowrap; }
+.ticket-cross { position: absolute; right: 14px; top: 12px; width: 54px; height: 55px; align-items: center; justify-content: center; padding-bottom: 5px; }
+.ticket-plate-place { position: absolute; left: 0; right: 0; bottom: 10px; align-items: center; }
+.ticket-plate { height: 78px; flex-direction: row; align-items: center; padding: 0 40px 6px 84px; }
+.ticket-plate-snail { position: absolute; left: 11px; top: 19px; width: 36px; height: 36px; }
+.ticket-plate-many { font-size: 38px; white-space: nowrap; }
+.ticket-plate-dot { width: 9px; height: 9px; border-radius: 5px; background-color: var(--ink); margin: 0 16px; }
+.ticket-plate-worth { font-size: 38px; color: var(--green); white-space: nowrap; }
+.ticket-plate-what { font-size: 14px; color: var(--soft); margin-left: 9px; white-space: pre; }
+.ticket-bubble { position: absolute; min-width: 120px; max-width: 280px; height: 72px; justify-content: center; padding: 0 34px 13px 20px; transform-origin: 96% 100%; scale: 0; transition-property: scale; transition-duration: 220ms; transition-timing-function: ease-out-back; }
+.ticket-bubble.ticket-in { scale: 1; }
+.ticket-bubble-back { position: absolute; left: 0; top: 0; right: 0; bottom: 0; scale: -1 1; }
+.ticket-bubble-text { font-size: 16px; -unity-text-align: middle-center; white-space: nowrap; }
+
+/* ---- upright --------------------------------------------------------------------------------------- */
+
+.tall .ticket-paper { -unity-slice-scale: 0.616px; }
+.tall .ticket-slip-name { left: 54px; right: 13px; top: 2px; height: 22px; font-size: 15.5px; -unity-text-auto-size: best-fit 12px 15.5px; }
+.tall .ticket-slip-words { left: 55px; right: 45px; top: 27px; bottom: 8px; }
+.tall .ticket-copy .ticket-slip-words { right: 12px; }
+.tall .ticket-slip-what { font-size: 12.5px; } .tall .ticket-slip-long { font-size: 12px; }
+.tall .ticket-bar { height: 17px; margin-top: 4px; }
+.tall .ticket-bar-count { font-size: 12px; }
+.tall .ticket-stamp { right: 3px; bottom: 9px; width: 41px; height: 41px; border-radius: 21px; border-width: 2.4px; }
+.tall .ticket-stamp-text { font-size: 15px; }
+.tall .ticket-flag { left: 2px; top: -7px; width: 42px; height: 43px; }
+.tall .ticket-title { top: 8px; height: 60px; padding: 0 24px 6px 18px; -unity-slice-scale: 0.7px; }
+.tall .ticket-title-icon { width: 38px; height: 38px; margin-right: 8px; }
+.tall .ticket-title-name { font-size: 25px; }
+.tall .ticket-cross { right: 6px; top: 6px; width: 48px; height: 49px; }
+.tall .ticket-plate-place { bottom: 34px; }
+.tall .ticket-plate { height: 64px; padding: 0 29px 5px 66px; }
+.tall .ticket-plate-snail { left: 9.5px; top: 15px; width: 30px; height: 30px; }
+.tall .ticket-plate-many { font-size: 26px; }
+.tall .ticket-plate-dot { width: 7px; height: 7px; margin: 0 9px; }
+.tall .ticket-plate-worth { font-size: 26px; }
+.tall .ticket-plate-what { font-size: 12px; margin-left: 7px; }
+.tall .ticket-bubble { min-width: 100px; height: 60px; padding: 0 28px 10px 16px; }
+.tall .ticket-bubble-back { -unity-slice-scale: 0.78px; }
+.tall .ticket-bubble-text { font-size: 14px; }
+
+/* ---- a phone on its side ---------------------------------------------------------------------------- */
+
+.low .ticket-paper { -unity-slice-scale: 0.546px; }
+.low .ticket-slip-name { left: 48px; right: 12px; top: 2px; height: 19px; font-size: 14.5px; -unity-text-auto-size: best-fit 11px 14.5px; }
+.low .ticket-slip-words { left: 49px; right: 45px; top: 24px; bottom: 7px; }
+.low .ticket-copy .ticket-slip-words { right: 11px; }
+.low .ticket-slip-what { font-size: 12px; } .low .ticket-slip-long { font-size: 11px; }
+.low .ticket-bar { height: 15px; margin-top: 3px; }
+.low .ticket-bar-count { font-size: 11px; }
+.low .ticket-stamp { right: 4px; bottom: 9px; width: 39px; height: 39px; border-radius: 20px; border-width: 2.2px; }
+.low .ticket-stamp-text { font-size: 13.5px; }
+.low .ticket-flag { left: 1px; top: -6px; width: 38px; height: 39px; }
+.low .ticket-title { top: 4px; height: 46px; padding: 0 18px 5px 14px; -unity-slice-scale: 0.54px; }
+.low .ticket-title-icon { width: 30px; height: 30px; margin-right: 6px; }
+.low .ticket-title-name { font-size: 20px; }
+.low .ticket-cross { right: 8px; top: 2px; width: 44px; height: 45px; }
+.low .ticket-cross .cross-pic { width: 24px; height: 24px; }
+.low .ticket-plate-place { bottom: 3px; }
+.low .ticket-plate { height: 44px; padding: 0 23px 3px 51px; }
+.low .ticket-plate-snail { left: 9px; top: 10px; width: 20px; height: 20px; }
+.low .ticket-plate-many { font-size: 21px; }
+.low .ticket-plate-dot { width: 6px; height: 6px; margin: 0 8px; }
+.low .ticket-plate-worth { font-size: 21px; }
+.low .ticket-plate-what { font-size: 11px; margin-left: 7px; white-space: nowrap; }
+.low .ticket-bubble { min-width: 92px; height: 52px; padding: 0 25px 8px 15px; }
+.low .ticket-bubble-back { -unity-slice-scale: 0.68px; }
+.low .ticket-bubble-text { font-size: 13px; }
