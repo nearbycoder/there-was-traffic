@@ -18,7 +18,9 @@ tools/package.sh                # packs the release files with checksums, into b
 
 The platforms are `web`, `mac`, `windows`, `linux`, `android`, `ios` and `ios-simulator`. Each writes a log next to its result. If Unity is not where the Hub puts it, set `UNITY` to the editor's path. The path of the project must not contain two hyphens in a row: this beta writes it into a comment of its project files and then cannot read them. Unity allows one build per project folder at a time. To build several platforms at once, give each its own copy of `game` through `GAME_PROJECT`.
 
-The web build is made as small as possible, and linking it takes ten to twenty minutes. `GAME_WEB_CODE=BuildTimes tools/build.sh web` is much quicker and good enough for trying things out.
+While it builds, Unity writes notes for itself into a few files under `game/Assets/Settings` and `game/ProjectSettings` and adds `game/Data`. None of that belongs into a commit: `git restore game && git clean -fd game` takes it back.
+
+The web build is made as small as possible, and linking it takes a few minutes, or up to twenty while the computer is busy with other things. `GAME_WEB_CODE=BuildTimes tools/build.sh web` is much quicker and good enough for trying things out.
 
 **Android.** The first build creates a signing key in `~/.config/there-was-traffic/signing`. Keep a copy of that folder: an update only installs over the old version if it is signed with the same key. `TRAFFIC_SIGNING` chooses another folder. The key never belongs in this repository.
 
