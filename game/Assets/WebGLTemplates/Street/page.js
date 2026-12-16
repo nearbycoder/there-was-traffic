@@ -77,7 +77,8 @@ async function start() {
   // there are. The price: in browsers the interface cannot clip things to round corners (overflow: hidden together with border-radius).
   const gl = canvas.getContext('webgl2', { alpha: true, antialias: false, depth: false, stencil: false, premultipliedAlpha: false, powerPreference: 'high-performance' })
   if (!gl) return failed('This game needs WebGL 2. It may be switched off in this browser.')
-  game = await createUnityInstance(canvas, { ...build.config, autoSyncPersistentDataPath: true, devicePixelRatio: sharp(), fullscreenElementID: 'game', showBanner: (text, kind) => { if (kind === 'error') failed(text); else console.info(text) } }, p => { goal = Math.max(goal, p) })
+  // The data carries its checksum in its name. Once a browser has it, it never has to ask for it again.
+  game = await createUnityInstance(canvas, { ...build.config, autoSyncPersistentDataPath: true, cacheControl: url => url.endsWith(build.config.dataUrl) ? 'immutable' : 'no-store', devicePixelRatio: sharp(), fullscreenElementID: 'game', showBanner: (text, kind) => { if (kind === 'error') failed(text); else console.info(text) } }, p => { goal = Math.max(goal, p) })
   window.game = game
   insets(); goal = 1; canvas.focus({ preventScroll: true })
   setTimeout(() => { over = true; boot.classList.add('gone'); setTimeout(() => { boot.hidden = true }, 500) }, 350)

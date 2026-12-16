@@ -34,6 +34,8 @@ public static class BuildGame
         PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Disabled;
         PlayerSettings.WebGL.decompressionFallback = false;
         PlayerSettings.WebGL.dataCaching = true;
+        // Browsers keep files for a while. If every version used the same names, somebody who has just played the last one would get a mixture of both.
+        PlayerSettings.WebGL.nameFilesAsHashes = true;
         PlayerSettings.WebGL.exceptionSupport = WebGLExceptionSupport.ExplicitlyThrownExceptionsOnly;
         PlayerSettings.WebGL.initialMemorySize = 64;
         PlayerSettings.SetIl2CppCodeGeneration(NamedBuildTarget.WebGL, Il2CppCodeGeneration.OptimizeSize);
@@ -45,7 +47,7 @@ public static class BuildGame
         Run(BuildTarget.WebGL, BuildTargetGroup.WebGL, to);
 
         // Pictures and sounds are not packed by the host, so they are packed here; page.js unpacks them and has to know their real size
-        string data = Path.Combine(to, "Build", "web.data"), page = Path.Combine(to, "index.html"); var size = new FileInfo(data).Length;
+        string data = Directory.GetFiles(Path.Combine(to, "Build"), "*.data").Single(), page = Path.Combine(to, "index.html"); var size = new FileInfo(data).Length;
         using (var from = File.OpenRead(data)) using (var file = File.Create(data + ".pack")) using (var zip = new GZipStream(file, System.IO.Compression.CompressionLevel.SmallestSize)) from.CopyTo(zip);
         File.WriteAllText(page, File.ReadAllText(page).Replace("size: 0,", $"size: {size},")); File.Delete(data);
     }

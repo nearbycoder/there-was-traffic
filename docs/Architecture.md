@@ -95,6 +95,7 @@ A few things that took a while to find out, so that nobody has to find them out 
 - **JSPI** is switched off in `page.js`, because the beta crashes with it.
 - **Full screen** is the browser's decision, and it only listens right after a click or a key. `Picture` takes back a wish that was refused; otherwise it would come true with some later click. The page asks for the <kbd>Esc</kbd> key, so that it opens the settings here, too. Holding it ends full screen.
 - The data file is unpacked by the page, so the game needs no special server settings and works on GitHub Pages.
+- **Updates.** GitHub Pages lets a browser keep every file for ten minutes. With the same names in every version, somebody who had just played the last one got its program together with the new data, and the game did not start. So the files in `Build` are named after their content, the page asks for its own script and styles by version, and `tools/site.sh` leaves the files of the last version online for those who still have its page.
 
 ## The iPhone version
 
