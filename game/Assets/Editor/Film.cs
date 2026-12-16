@@ -62,31 +62,28 @@ public static partial class Film
 
     // ---- the person ---------------------------------------------------------------------------
 
-    static Mouse mouse; static Vector2 at; static bool down; static VisualElement hand;
+    static Mouse mouse; static Vector2 at, was; static bool down, here;
 
     static void Person(Vector2 where)
     {
         var set = InputSystem.settings; set.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView; set.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
-        mouse ??= InputSystem.AddDevice<Mouse>(); mouse.MakeCurrent(); at = where; down = false; hand?.RemoveFromHierarchy(); hand = Ui.Pic("ic_hand", "guide"); B.Root.Add(hand); Put();
+        mouse ??= InputSystem.AddDevice<Mouse>(); mouse.MakeCurrent(); at = was = where; down = false; here = true; Put();
     }
 
-    static void Put()
-    {
-        InputSystem.QueueStateEvent(mouse, new MouseState { position = at, buttons = (ushort)(down ? 1 : 0) });
-        var p = B.ToPanel(S.View.ToWorld(at)); float size = down ? 84 : 96, far = down ? 0 : 10; hand.BringToFront(); hand.style.width = size; hand.style.height = size * 1.168f; hand.style.left = p.x - size * .46f + far * .5f; hand.style.top = p.y - size * .30f + far;
-    }
+    /// <summary>The glove that is seen is the pointer of the game.</summary>
+    static void Put() { InputSystem.QueueStateEvent(mouse, new MouseState { position = at, delta = at - was, buttons = (ushort)(down ? 1 : 0) }); was = at; }
 
     static IEnumerator Go(Vector2 to, float seconds) { var from = at; var bend = new Vector2(-(to - from).y, (to - from).x) * .12f; for (float t = 0; t < 1; t += Time.deltaTime / Mathf.Max(.01f, seconds)) { float e = t * t * (3 - 2 * t); at = Vector2.Lerp(from, to, e) + bend * (e * (1 - e) * 2); Put(); yield return null; } at = to; Put(); yield return null; }
     static IEnumerator Tap(float held = .05f) { down = true; Put(); for (float t = 0; t < held; t += Time.deltaTime) yield return null; down = false; Put(); yield return null; }
-    static IEnumerator Rest(float seconds) { for (float t = 0; t < seconds; t += Time.deltaTime) { if (hand != null) Put(); yield return null; } }
-    static void Gone() { hand?.RemoveFromHierarchy(); hand = null; at = new Vector2(-400, -400); if (mouse != null) InputSystem.QueueStateEvent(mouse, new MouseState { position = at }); }
+    static IEnumerator Rest(float seconds) { for (float t = 0; t < seconds; t += Time.deltaTime) { if (here) Put(); yield return null; } }
+    static void Gone() { here = false; at = was = new Vector2(-400, -400); if (mouse != null) InputSystem.QueueStateEvent(mouse, new MouseState { position = at }); }
     static Vector2 Px(Vector2 world) => S.View.ToScreen(world);
     static Vector2 Px(VisualElement e) { var b = e.worldBound; var w = B.Root.WorldToLocal(b.center); var zero = B.ToPanel(S.View.ToWorld(Vector2.zero)); var one = B.ToPanel(S.View.ToWorld(new Vector2(1000, 1000))); return new Vector2((w.x - zero.x) / (one.x - zero.x) * 1000, (w.y - zero.y) / (one.y - zero.y) * 1000); }
 
     /// <summary>One beat of the street's tune. Scenes keep time with it, so that the trailer can be cut to the music.</summary>
     public const float Beat = 60f / 104;
     static float Now => frames / (float)Rate;
-    static IEnumerator Until(float beat) { while (Now < beat * Beat - .5f / Rate) { if (hand != null) Put(); yield return null; } }
+    static IEnumerator Until(float beat) { while (Now < beat * Beat - .5f / Rate) { if (here) Put(); yield return null; } }
     /// <summary>One press that hits the beat. The hand is down a moment before, as hands are.</summary>
     static IEnumerator Hit(float beat, float held = .07f) { yield return Until(beat); yield return Tap(held); }
 
@@ -103,15 +100,14 @@ public static partial class Film
         }
     }
 
-    /// <summary>Drags across the cargo on the road.</summary>
+    /// <summary>Passes over the cargo on the road.</summary>
     static IEnumerator Sweep(float seconds, float quick = .10f)
     {
-        down = true; for (float t = 0; t < seconds;)
+        for (float t = 0; t < seconds;)
         {
             Drop best = null; foreach (var d in S.Loot.Drops) if (d.Landed && (best == null || (Px(d.Middle) - at).sqrMagnitude < (Px(best.Middle) - at).sqrMagnitude)) best = d;
             if (best == null) { yield return Rest(.05f); t += .05f; } else { yield return Go(Px(best.Middle), quick); t += quick; }
         }
-        down = false; Put();
     }
 
     // ---- filming ------------------------------------------------------------------------------

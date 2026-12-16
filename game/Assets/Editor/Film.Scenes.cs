@@ -32,7 +32,7 @@ public static partial class Film
     /// <summary>A new game. The name is up, a hand comes in and presses.</summary>
     static IEnumerator Opening()
     {
-        Music.Volume = 0; B.Guide.Root.style.visibility = Visibility.Hidden; Title(-1.15f); yield return null;
+        Music.Volume = 0; B.Guide.Root.style.visibility = Visibility.Hidden; Title(-1.15f); Gone(); yield return null;
         yield return Rest(2.6f); Person(Corner(1.02f, .10f)); yield return Go(Px(S.Button.Dome), .75f); yield return Rest(.25f); yield return Press(3, .30f); yield return Press(9, .14f); yield return Rest(.2f);
     }
 
@@ -41,25 +41,26 @@ public static partial class Film
     /// <summary>He stands at the crossing. A hand comes in and presses, first on the beat, then twice as fast.</summary>
     static IEnumerator Late()
     {
-        Music.Volume = 0; B.Guide.Root.style.visibility = Visibility.Hidden; Nameless(); yield return null;
+        Music.Volume = 0; B.Guide.Root.style.visibility = Visibility.Hidden; Nameless(); Gone(); yield return null;
         yield return Until(2.2f); Person(Corner(1.02f, .10f)); yield return Go(Px(S.Button.Dome), 1.0f); for (float b = 4; b < 8; b++) yield return Hit(b); for (float b = 8; b < 12; b += .5f) yield return Hit(b, .06f); yield return Until(12.5f);
     }
     static void Nameless() => ((VisualElement)typeof(Hud).GetField("title", Any).GetValue(B.Hud)).style.visibility = Visibility.Hidden;
 
-    /// <summary>The first lane: it turns green on the second bar, two drivers get a fright, and everything is picked up.</summary>
+    /// <summary>The first lane: it turns green on the second bar, two drivers get a fright, everything is picked up, and it goes on.</summary>
     static IEnumerator First()
     {
         Dev.State(1, 1, 0); Quiet(); G.S.Lettuce = 0; B.Hud.Root.Q(className: "knobs").style.visibility = Visibility.Hidden; Person(Px(S.Button.Dome)); while (G.Signal < G.Now.SignalSize - 9) G.Press(PressBy.Pigeon); yield return null;
-        for (float b = 0; b <= 4; b += .5f) yield return Hit(b, .06f); yield return Until(6); yield return Open(1, .30f); yield return Until(7); yield return Open(1, .30f); yield return Until(8.2f); yield return Sweep(1.9f, .2f); yield return Until(12.5f);
+        for (float b = 0; b <= 4; b += .5f) yield return Hit(b, .06f); yield return Until(6); yield return Open(1, .30f); yield return Until(7); yield return Open(1, .30f); yield return Until(8.2f); yield return Sweep(.6f, .2f);
+        yield return Go(Px(S.Button.Dome), .35f); for (float b = 10; b <= 12; b += .5f) yield return Hit(b, .06f); yield return Until(12.5f);
     }
 
     /// <summary>Signs from Roadworks, one on every beat.</summary>
     static IEnumerator Shopping()
     {
-        Dev.State(2, 1, 12, 4); Quiet(true); G.S.Lettuce = 9000; Person(Corner(.52f, .42f)); Dev.Play(6, true, true, false); yield return null; var signs = Part<System.Collections.IList>(B.Shop, "signs"); float beat = 2;
-        for (int i = 0; i < 4 && i < signs.Count; i++, beat += i == 1 ? 2 : 1)
+        Dev.State(2, 1, 12, 4); G.S.Collected = 1; Dev.Reveal(); Quiet(true); G.S.Lettuce = 9000; Person(Corner(.52f, .42f)); Dev.Play(6, true, true, false); yield return null; var signs = Part<System.Collections.IList>(B.Shop, "signs"); float beat = 2;
+        for (int i = 0; i < 4; i++, beat += i == 1 ? 2 : 1)
         {
-            yield return Until(beat - .85f); yield return Go(Px(Part<VisualElement>(signs[i], "Price")), i == 0 ? .42f : .26f); yield return Until(beat); down = true; Put(); G.S.Lettuce = 9000; Call(B.Shop, "Buy", signs[i]); for (float t = 0; t < .07f; t += Time.deltaTime) yield return null; down = false; Put();
+            yield return Until(beat - .85f); if (i >= signs.Count) break; var sign = signs[i]; yield return Go(Px(Part<VisualElement>(sign, "Price")), i == 0 ? .42f : .26f); yield return Until(beat); down = true; Put(); G.S.Lettuce = 9000; Call(B.Shop, "Buy", sign); for (float t = 0; t < .07f; t += Time.deltaTime) yield return null; down = false; Put();
         }
         yield return Until(8.5f);
     }
@@ -82,8 +83,8 @@ public static partial class Film
     /// <summary>Six lanes, everything at once. The hand sweeps one lane in half a bar.</summary>
     static IEnumerator Mayhem()
     {
-        Dev.State(6, 8, 46, 10, "look:1,reach:3,carpool:1,paint:1,paint2:1,pigeon1:1,pigeon2:1,pigeon3:1,pigeon4:1,bender:2,tail:2,sweep:1,mole:2,cart:1,coffee:2,wave:2"); Quiet(); Person(Corner(.2f, .5f)); Dev.Play(14, false, false, false); yield return null; float beat = 0;
-        for (int k = 0; k < 4; k++) for (int l = 5; l >= 0; l--, beat++) { yield return Until(beat); float y = S.Town.Y(l) + .6f; bool right = (k + l) % 2 == 0; down = true; yield return Go(Px(new Vector2(S.View.Right * (right ? .8f : -.8f), y)), Beat * .86f); down = false; Put(); }
+        foreach (var rush in new[] { "rush1", "rush2" }) G.S.Rows[Content.Row(rush)] = 1; Dev.State(6, 8, 46, 10, "look:1,reach:1,carpool:1,paint:1,paint2:1,pigeon1:1,pigeon2:1,pigeon3:1,pigeon4:1,bender:2,tail:2,sweep:1,mole:2,cart:1,coffee:2,wave:2"); Quiet(); Person(Corner(.2f, .5f)); Dev.Play(14, false, false, false); yield return null; float beat = 0;
+        for (int k = 0; k < 4; k++) for (int l = 5; l >= 0; l--, beat++) { yield return Until(beat); float y = S.Town.Y(l) + .6f; bool right = (k + l) % 2 == 0; yield return Go(Px(new Vector2(S.View.Right * (right ? .8f : -.8f), y)), Beat * .86f); }
         yield return Until(24.5f);
     }
 
@@ -130,25 +131,25 @@ public static partial class Film
     /// <summary>A place on a sheet, in the units of the mouse.</summary>
     static Vector2 Spot(Sheet sheet, Vector2 at) { var w = B.Root.WorldToLocal(sheet.Root.LocalToWorld(at)); var zero = B.ToPanel(S.View.ToWorld(Vector2.zero)); var one = B.ToPanel(S.View.ToWorld(new Vector2(1000, 1000))); return new Vector2((w.x - zero.x) / (one.x - zero.x) * 1000, (w.y - zero.y) / (one.y - zero.y) * 1000); }
 
-    /// <summary>The same street in another season and at another hour.</summary>
-    static IEnumerator Season(int lanes, int run, int seed)
+    /// <summary>The same street in another season and at another hour. quick: presses a second, so that the light turns green on the third beat.</summary>
+    static IEnumerator Season(int lanes, int run, int seed, float quick = 10)
     {
-        Random.InitState(seed); Dev.State(lanes, run, 20 + lanes * 7, 4 + lanes, "look:1,reach:2,carpool:1,paint:1,pigeon1:1,pigeon2:1,tail:1"); Quiet(); Person(Corner(.3f, .5f)); Dev.Play(7, true, false, false); yield return null;
+        Random.InitState(seed); Dev.State(lanes, run, 20 + lanes * 7, 4 + lanes, "look:1,reach:1,carpool:1,paint:1,pigeon1:1,pigeon2:1,tail:1"); Quiet(); Person(Corner(.3f, .5f)); Dev.Play(quick, true, false, false); yield return null;
         yield return Open(2, .16f); yield return Sweep(1.2f, .09f); yield return Open(2, .14f); yield return Until(6.5f);
     }
     static IEnumerator Spring() => Season(2, 1, 3);
     static IEnumerator Summer() => Season(3, 2, 5);
     static IEnumerator Autumn() => Season(4, 3, 7);
-    static IEnumerator Winter() => Season(5, 4, 9);
+    static IEnumerator Winter() => Season(5, 4, 9, 9.3f);
 
     /// <summary>WALK: the jam falls silent, and with every press he is a step further.</summary>
     static IEnumerator Steps()
     {
-        Dev.State(6, 9, 46, 12, "look:1"); Quiet(); Person(Px(S.Button.Dome)); yield return null; Dev.End(); for (float b = 5; b < 24; b++) yield return Hit(b); yield return Until(24.5f);
+        Dev.State(6, 9, 46, 12, "look:1"); Quiet(); Person(Px(S.Button.Dome)); yield return null; Dev.End(); yield return Until(3.5f); for (float b = 5; b < 24; b++) { yield return Go(Px(S.Button.Dome), .3f); yield return Hit(b); } yield return Until(24.5f);
     }
 
     /// <summary>The name of the game drops in, over the street as it looks in the first minute.</summary>
-    static IEnumerator Name() { Music.Volume = 0; B.Guide.Root.style.visibility = Visibility.Hidden; B.Hud.Root.style.visibility = Visibility.Visible; Title(-1.15f); yield return null; yield return Until(16); }
+    static IEnumerator Name() { Music.Volume = 0; B.Guide.Root.style.visibility = Visibility.Hidden; B.Hud.Root.style.visibility = Visibility.Visible; Title(-1.15f); Gone(); yield return null; yield return Until(16); }
 
     /// <summary>The ending, from the silence to the first credits. Notes says when the first step was and when each scene began, on the film's clock.</summary>
     static IEnumerator Ending()
