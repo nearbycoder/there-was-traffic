@@ -188,7 +188,7 @@ p .key:focus-visible { outline: 4px solid #fff; outline-offset: 2px; box-shadow:
 .plate .name { align-self: end; margin-bottom: 2px; font: 400 clamp(1.15rem, .667vw + 1.025rem, 1.9rem)/1.05 "Street Display", Impact, sans-serif }
 .talk { display: flex; flex-direction: column; gap: 6px; padding-top: calc(var(--u) * .36); max-width: min(100%, 440px); line-height: 1.22; font-size: calc(var(--t) * .97); margin-left: auto }
 .talk p { position: relative; max-width: 88% }
-.talk p, .mabel-says, .clerk span, .ticket p { text-wrap: balance }                  /* not "pretty": Safari then breaks earlier than it has to, and snug() makes the bubble that narrow */
+.js .talk p, .js .mabel-says, .js .clerk span, .talk.end p, .ticket p { text-wrap: balance }                  /* not "pretty": Safari then breaks earlier than it has to, and snug() makes the bubble that narrow */
 .talk .him { align-self: flex-end; margin-right: 46px }
 .talk .her { align-self: flex-start; margin-left: 46px }
 .talk p::after { content: ""; position: absolute; width: 46px; height: 38px; bottom: -3px; background: center bottom / contain no-repeat }
@@ -487,13 +487,17 @@ html:not(.js) .shelf { display: none }                     /* the same thirty th
 .rig { left: 50%; bottom: 0; will-change: transform }
 .joint > img, .joint > .worn { position: absolute; max-width: none }
 .rhoda { position: absolute; z-index: 5; left: 0; bottom: 0; width: 0; height: 0 }
-.trail { position: absolute; z-index: 1; left: calc(var(--x0) + var(--band) * .5 - var(--o) * .44); width: calc(var(--o) * .88); top: calc(var(--u) * -.5 - 3px); bottom: calc(var(--u) * .5 + var(--o) * .808); overflow: hidden; overflow: clip; pointer-events: none; border-radius: calc(var(--o) * .34) calc(var(--o) * .34) 0 0 }
+.trail { position: absolute; z-index: 1; left: calc(var(--x0) + var(--band) * .5 - var(--o) * .44); width: calc(var(--o) * .88); top: calc(var(--u) * -.5 - 3px); bottom: calc(var(--u) * .5 + var(--o) * .807); overflow: hidden; overflow: clip; pointer-events: none; border-radius: calc(var(--o) * .34) calc(var(--o) * .34) 0 0 }
 .wet, .wet i { position: absolute; inset: 0; overflow: hidden; will-change: transform }
 .wet { top: calc(var(--o) * -.5); border-radius: 0 0 46% 46% / 0 0 calc(var(--o) * .2) calc(var(--o) * .2) }
-.wet i { background: url(pictures/slime.webp) left bottom / 100% auto repeat-y }
+.wet i { bottom: -4px; background: url(pictures/slime.webp) left bottom 4px / 100% auto repeat-y }
 /* around the corner and on towards the café */
 .slick { position: absolute; z-index: 1; left: calc(var(--x0) + var(--band) * .5 - var(--o) * .44); bottom: calc(var(--u) * .5 - var(--o) * .17); height: calc(var(--o) * .9778); width: calc(var(--o) * 1.4667); background: url(pictures/slime_bend.webp) left bottom / 100% 100% no-repeat; pointer-events: none }
 .slick i { position: absolute; left: 100%; bottom: 0; height: 42%; background: url(pictures/slime_flat.webp) left bottom / auto 100% repeat-x }
+@supports (width: round(1px, 1px)) {                  /* whole pixels, or the three pieces of the trail do not meet: a gap in Chrome, a step in Safari */
+  .wet i { background-size: 100% round(calc(var(--o) * 2.9333), 1px) }
+  .slick { left: round(calc(var(--x0) + var(--band) * .5 - var(--o) * .44), 1px); width: round(calc(var(--o) * 1.4667), 1px) }
+}
 html:not(.live) .trail { display: none }
 html:not(.js) .cafe { z-index: 6 }                           /* nobody to make him walk: he passes behind the café and is found sitting at the table */
 
