@@ -11,7 +11,7 @@ public sealed class View
 {
     readonly Camera cam;
     Spring zoom;
-    float shake, roll, kickX, kickY;
+    float shake, roll, kickX, kickY, stage = 1, middle;
     bool first = true;
 
     /// <summary>Screen edges covered by the interface, in pixels.</summary>
@@ -30,6 +30,10 @@ public sealed class View
     public float FreeTop { get; private set; }
     public float FreeBottom { get; private set; }
     public bool Tall { get; private set; }
+    /// <summary>The place beside the crosswalk button is taken: by the round buttons, or by Rhoda.</summary>
+    public bool Near, Pair;
+    /// <summary>There is no room beside the button, so Mabel sells her flowers across the street.</summary>
+    public bool Across => Tall || Near || Pair;
     /// <summary>Middle of the picture and half its size, leaving out all shaking.</summary>
     public Vector2 Eye { get; private set; }
     public Vector2 Half { get; private set; }
@@ -63,7 +67,7 @@ public sealed class View
 
         // The stage: where things stand. Story close-ups move the camera, never the stage.
         Size = Mathf.Min(units / (Tall ? 9.3f : 8.4f), units * w / h / 2 / 3.4f);
-        float stage = h / units, freeX = CoverLeft + w / 2, bottom = -near * units;
+        float freeX = middle = CoverLeft + w / 2, bottom = -near * units; stage = h / units;
         FreeBottom = bottom; FreeTop = bottom + units; FreeLeft = -w / 2 / stage; FreeRight = w / 2 / stage;
 
         StageEye = new Vector2((W / 2 - freeX) / stage, bottom + (H / 2 - CoverBottom) / stage);
@@ -89,6 +93,8 @@ public sealed class View
     public void Roll(float degrees) => roll = Mathf.Clamp(roll + degrees, -1.5f, 1.5f);
     public void Snap() => first = true;
 
+    /// <summary>Where something on the stage is on the screen, in pixels from the left. Close-ups and shaking do not count.</summary>
+    public float OnStage(float x) => middle + x * stage;
     public Vector2 ToWorld(Vector2 screen) => cam.ScreenToWorldPoint(new Vector3(screen.x, screen.y, 0));
     public Vector2 ToScreen(Vector2 world) => cam.WorldToScreenPoint(new Vector3(world.x, world.y, 0));
 }

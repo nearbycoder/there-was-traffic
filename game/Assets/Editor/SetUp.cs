@@ -19,7 +19,7 @@ public static class SetUp
     [MenuItem("Tools/Set up project")]
     public static void Run()
     {
-        Names(); Screen(); Phones(); Graphics(); Sounds(); Scene(); Icons();
+        Names(); Screen(); Phones(); Graphics(); Sounds(); Scene(); Icons(); Launch();
         AssetDatabase.SaveAssets(); Debug.Log("Project set up");
     }
 
@@ -107,5 +107,16 @@ public static class SetUp
             foreach (var i in icons) { if (i.maxLayerCount >= 3) i.SetTextures(Pic("icon_back"), Pic("icon_front"), Pic("icon_mono")); else if (i.maxLayerCount == 2) i.SetTextures(Pic("icon_back"), Pic("icon_front")); else i.SetTexture(Pic(kind.ToString().Contains("Round") ? "icon_round" : "icon_mac") ?? whole); }
             PlayerSettings.SetPlatformIcons(NamedBuildTarget.Android, kind, icons);
         }
+    }
+
+    // What a phone shows until the first picture is there: Otto on the colour of the ink. Without it, an iPhone stays black.
+    static void Launch()
+    {
+        var otto = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Icons/launch.png"); if (!otto) return; Color ink = PlayerSettings.SplashScreen.backgroundColor;
+        PlayerSettings.iOS.SetiPhoneLaunchScreenType(iOSLaunchScreenType.ImageAndBackgroundConstant); PlayerSettings.iOS.SetiPadLaunchScreenType(iOSLaunchScreenType.ImageAndBackgroundConstant);
+        foreach (iOSLaunchScreenImageType t in System.Enum.GetValues(typeof(iOSLaunchScreenImageType))) PlayerSettings.iOS.SetLaunchScreenImage(otto, t);
+        var all = new SerializedObject(AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/ProjectSettings.asset")[0]);
+        all.FindProperty("iOSLaunchScreenBackgroundColor").colorValue = ink; all.FindProperty("iOSLaunchScreeniPadBackgroundColor").colorValue = ink; all.FindProperty("iOSLaunchScreenSize").floatValue = 330; all.FindProperty("iOSLaunchScreeniPadSize").floatValue = 440;   // points across, with the air around Otto
+        all.FindProperty("androidSplashScreen").objectReferenceValue = otto; all.ApplyModifiedPropertiesWithoutUndo(); PlayerSettings.Android.splashScreenScale = AndroidSplashScreenScale.ScaleToFit;
     }
 }

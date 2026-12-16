@@ -8,13 +8,13 @@ namespace Traffic;
 public sealed class Curtain
 {
     readonly Board board; public readonly VisualElement Root; readonly VisualElement over, under, spot, bubble, roll; readonly Label text;
-    VisualElement last, go; bool on, rolling; float age, rolled, said; string saying = ""; Who who;
+    VisualElement last, go; bool on, rolling; float age, rolled, said, ripe; string saying = ""; Who who;
 
     public Curtain(Board board)
     {
         this.board = board;
         Root = Ui.Box("curtain", over = Ui.Box("letterbox"), under = Ui.Box("letterbox"), roll = Ui.Box("roll"), spot = Ui.Box("spot", bubble = Ui.Box("said", text = Ui.Text("", "said-text"))));
-        spot.Visible(false); roll.Visible(false); over.style.top = -300; under.style.bottom = -300; over.style.height = under.style.height = 300;
+        spot.Visible(false); roll.Visible(false); over.style.top = -300; under.style.bottom = -300; board.Resized += Bars; Bars();
         board.Street.Show.Finale.Ended += () => { Roll(false); };
     }
 
@@ -24,11 +24,14 @@ public sealed class Curtain
     /// <summary>What the bars cover of the street, or null when there is no ending going on.</summary>
     public Vector4? Cover => on ? new Vector4(0, Bar, 0, Bar) : null;
 
+    /// <summary>The bars wait beyond the edge of the screen, which on a phone is further out than the edge of Root.</summary>
+    void Bars() { over.style.height = 300 + (on ? Bar : -board.Edge.y); under.style.height = 300 + (on ? Bar : -board.Edge.w); }
+
     public void Step(float dt)
     {
         if (Finale.Running != on)
         {
-            on = Finale.Running; age = 0; Root.EnableInClassList("on", on); over.style.height = under.style.height = 300 + (on ? Bar : 0);
+            on = Finale.Running; age = 0; Root.EnableInClassList("on", on); Bars();
             if (on) { board.Close(); board.Toasts.Clear(); } else foreach (var e in Others) { e.Visible(true); e.RemoveFromClassList("aside"); }
         }
         if (!on) return; age += dt;
@@ -83,10 +86,13 @@ public sealed class Curtain
 
     void Move(float dt)
     {
-        float high = board.Height, speed = (board.Tall ? 74 : 86) * (Finale.Holding ? 5 : 1); if (last == null) return;
+        float high = board.Height, speed = (board.Tall ? 74 : 86) * (Finale.Holding && board.Open == null ? 5 : 1); if (last == null) return;
         // The last sign stays in the middle of the picture.
         float stop = last.layout.yMin + last.layout.height * .55f + high * .5f - (board.Tall ? high * .02f : 0); if (float.IsNaN(stop)) return;
         rolled = Mathf.Min(stop, rolled + speed * dt); roll.style.translate = new Translate(0, high - rolled);
-        if (rolled >= stop && go == null) { go = Ui.Button("fr_yellow", "wide-btn roll-go", () => { Finale.CreditsOver = true; go.Visible(false); }, Ui.Text("Carry on", "h btn-text")); last.Add(go); Ui.Pop(go, 1.4f); Sound.Play("pop_1", .4f); }
+        if (rolled >= stop && go == null) { go = Ui.Button("fr_yellow", "wide-btn roll-go", Leave, Ui.Text("Carry on", "h btn-text"), Ui.Glyph("pad_a", "glyph-go")); ripe = 0; last.Add(go); Ui.Pop(go, 1.4f); Sound.Play("pop_1", .4f); }
+        // Whoever has hurried the credits along is still pressing.
+        if (go != null && (ripe += dt) > .6f && board.App.Hands.Ok && board.Open == null && !Finale.CreditsOver) (go.userData as Stop)?.Tap();
+        void Leave() { Finale.CreditsOver = true; go.Visible(false); }
     }
 }

@@ -44,6 +44,9 @@ android() {
 xcode() { # <folder> <sdk> <destination>
   local log="$GAME_BUILD_DIR/xcode-$1.log" project
   project=$(ls -d "$GAME_BUILD_DIR/$1/"*.xcodeproj) # Unity 7 names it after the game, and its scheme too
+  # The system wants to know that a controller is welcome
+  plutil -replace GCSupportsControllerUserInteraction -bool YES "$GAME_BUILD_DIR/$1/MainApp/Info.plist"
+  plutil -replace GCSupportedGameControllers -json '[{"ProfileName":"ExtendedGamepad"}]' "$GAME_BUILD_DIR/$1/MainApp/Info.plist"
   xcodebuild -project "$project" -scheme "$(basename "$project" .xcodeproj)" -configuration Release -sdk "$2" -destination "$3" \
     -derivedDataPath "$GAME_BUILD_DIR/xcode-$1" CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY='' ENABLE_USER_SCRIPT_SANDBOXING=NO build > "$log" 2>&1 || {
     grep -i -E 'error:|failed' "$log" | cut -c1-260 | tail -30

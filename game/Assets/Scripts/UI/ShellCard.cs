@@ -20,14 +20,15 @@ sealed class ShellCard
 
     public ShellCard()
     {
-        inside = Ui.Box("sh-buy-in", verb = Ui.Text("Grow", "h sh-buy-text"), sign = Ui.Box("pic sh-buy-sign"), price = Ui.Text("", "h sh-buy-text")); buy = Ui.Box("sh-buy", inside).Solid();
+        inside = Ui.Box("sh-buy-in", verb = Ui.Text("Grow", "h sh-buy-text"), sign = Ui.Box("pic sh-buy-sign"), price = Ui.Text("", "h sh-buy-text")); buy = Ui.Box("sh-buy", inside, Ui.Glyph("pad_a", "glyph-go")).Solid();
         well = Ui.Box("sh-well", change = Ui.Text("", "sh-change")).Frame("fr_well");
         Root = Ui.Box("sh-card", Ui.Box("sh-face", medal), name = Ui.Text("", "h sh-name"), what = Ui.Text("", "sh-what"), well, line = Ui.Text("", "sh-line"), buy).Frame("fr_card").Solid();
         buy.RegisterCallback<PointerDownEvent>(e => { buy.CapturePointer(e.pointerId); Push(true); }); buy.RegisterCallback<PointerUpEvent>(e => { buy.ReleasePointer(e.pointerId); Push(false); });
         buy.RegisterCallback<PointerCancelEvent>(e => Push(false)); buy.RegisterCallback<PointerCaptureOutEvent>(e => Push(false));
     }
 
-    void Push(bool on) { if (on == down) return; down = on; buy.EnableInClassList("down", on); Press?.Invoke(on); }
+    /// <summary>As if a finger were on the button, or not.</summary>
+    public void Push(bool on) { if (on == down) return; down = on; buy.EnableInClassList("down", on); Press?.Invoke(on); }
 
     public void Show(Node n, int patience)
     {
@@ -36,7 +37,7 @@ sealed class ShellCard
         medal.Levels(n.Level, n.Max); if (grown) { medal.Bead(n.Level); Ui.Pop(well, .5f); }
         string step = full ? n.Now : Ui.Change(n.Now, n.Next); change.Say(Narrow ? step.Replace(" <", "\n<") : step);
         name.Say(Even(n.Def.Name, Title)); what.Say(Even(n.Def.What + ".", Letters)); line.Say(Even(n.Def.Line, Letters));
-        buy.Frame(full ? "fr_well" : can ? "fr_green" : "fr_grey"); buy.EnableInClassList("can", can); verb.Visible(can); Ui.Show(sign, full ? "ic_check" : "ic_patience");
+        buy.Frame(full ? "fr_well" : can ? "fr_green" : "fr_grey"); buy.EnableInClassList("can", can); buy.EnableInClassList("full", full); verb.Visible(can); Ui.Show(sign, full ? "ic_check" : "ic_patience");
         price.Say(full ? "All grown" : can ? n.Cost.ToString() : n.Cost - patience + " short");
     }
 

@@ -14,21 +14,20 @@ public sealed class Music : MonoBehaviour
 
     sealed class Track
     {
-        public AudioSource Source; public float Goal, Level, Speed = .5f, Rate = 1; public bool InStep, Asked, On, Held;
+        public AudioSource Source; public float Goal, Level, Speed = .5f, Rate = 1; public double Since; public bool InStep, Asked, On, Held;
         public bool Ready => Source.clip.loadState == AudioDataLoadState.Loaded;
         public void Load() { if (!Asked) { Asked = true; Source.clip.LoadAudioData(); } }
         public void Stop() { Source.Stop(); Source.pitch = Rate = 1; On = Held = false; }
     }
     readonly Dictionary<string, Track> tracks = new();
     float volume = .8f, duck = 1;
-    double start;   // when the sound card's clock was first read
     double began;   // when bar one of the street's tune was played, on the sound card's clock
     bool running;
 
     public static void Create()
     {
         if (me) return;
-        me = new GameObject("Music").AddComponent<Music>(); DontDestroyOnLoad(me.gameObject); me.start = AudioSettings.dspTime;
+        me = new GameObject("Music").AddComponent<Music>(); DontDestroyOnLoad(me.gameObject);
         foreach (var c in Resources.LoadAll<AudioClip>("Audio/Music"))
         {
             var s = me.gameObject.AddComponent<AudioSource>(); s.clip = c; s.loop = c.name is not ("m_finale" or "m_title"); s.playOnAwake = false; s.volume = 0; s.priority = 0;
@@ -37,8 +36,8 @@ public sealed class Music : MonoBehaviour
         Load("m_title"); Load("m1_bike"); Load("m_melody");
     }
 
-    /// <summary>False while a browser still waits for the first touch before it lets anything be heard.</summary>
-    public static bool Heard => me && me.volume > 0 && AudioSettings.dspTime > me.start + .04;
+    /// <summary>False when the music is switched off, or while a browser still waits for the first click before it lets anything be heard.</summary>
+    public static bool Heard => me && me.volume > 0 && Sound.Allowed;
     public static float Volume { get => me ? me.volume : 1; set { if (me) me.volume = Mathf.Clamp01(value); } }
     /// <summary>0 to 1: pushes the music down for a moment.</summary>
     public static void Duck(float level) { if (me) me.duck = Mathf.Min(me.duck, level); }
@@ -74,7 +73,7 @@ public sealed class Music : MonoBehaviour
 
     void Update()
     {
-        float dt = Time.unscaledDeltaTime; duck = Mathf.MoveTowards(duck, 1, dt * .7f);
+        if (!Sound.Allowed) return; float dt = Time.unscaledDeltaTime; duck = Mathf.MoveTowards(duck, 1, dt * .7f);
         bool wanted = false, heard = false; foreach (var t in tracks.Values) if (t.InStep) { wanted |= t.Goal > 0; heard |= t.Level > 0; }
         if (wanted && !running && tracks.TryGetValue(street[0], out var first) && first.Ready) { running = true; began = AudioSettings.dspTime + .15; }
         if (running && !heard && !wanted) { running = false; foreach (var t in tracks.Values) if (t.InStep) t.Stop(); }
@@ -91,8 +90,10 @@ public sealed class Music : MonoBehaviour
     // Starts a layer a moment from now at the very bar and beat the others will have reached by then.
     void Join(Track t)
     {
-        double length = t.Source.clip.samples / (double)t.Source.clip.frequency, at = AudioSettings.dspTime + .12, into = at - began; t.On = true;
+        double now = AudioSettings.dspTime, length = t.Source.clip.samples / (double)t.Source.clip.frequency, at = now + .12, into = at - began; t.On = true; t.Since = now;
         if (into < 0) { at = began; into = 0; }
+        // In a browser Unity's clock is not the one the music runs on, and in an hour they drift apart. There the others tell where they are.
+        else if (Picture.Web) foreach (var o in tracks.Values) if (o != t && o.InStep && o.On && now - o.Since > .5 && o.Source.timeSamples is > 0 and var has) { into = has / (double)o.Source.clip.frequency + .12; break; }
         t.Source.timeSamples = Mathf.Clamp((int)(into % length * t.Source.clip.frequency + .5), 0, t.Source.clip.samples - 1); t.Source.PlayScheduled(at);
     }
 }

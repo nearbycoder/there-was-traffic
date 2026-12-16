@@ -20,7 +20,7 @@ public sealed class LostBox
         Root = Ui.Box("lost-box", Ui.Box("lost-well").Frame("fr_well"), Ui.Box("lost-inside", Ui.Box("lost-glow", rays = Ui.Pic("fx_rays", "lost-rays")), Ui.Box("lost-floor"), Ui.Box("lost-depth")), Ui.Box("lost-ring"),
             Ui.Box("lost-hold", Ui.Box("lost-shadow"), Thing = Ui.Pic(Content.Items[item].Id, "lost-thing")), Ui.Text("?", "h lost-ask"), stamp = Ui.Pic("stamp_claimed", "lost-stamp"),
             pill = Ui.Box("lost-pill", Ui.Box("lost-pill-well", fill = Ui.Box("lost-pill-fill")), number = Ui.Text("", "h lost-pill-number"), glass = Ui.Pic("ic_patience", "lost-pill-glass"))).Solid();
-        Root.AddToClassList("lost-in-" + Content.Lanes[item / Content.ItemsPerLane].Id); Ui.Tap(Root, () => tap(this), null);
+        Root.AddToClassList("lost-in-" + Content.Lanes[item / Content.ItemsPerLane].Id); Ui.Tap(Root, () => tap(this), null).Look = on => { if (on) point(this); };
         Root.RegisterCallback<PointerEnterEvent>(e => { if (e.pointerType == UnityEngine.UIElements.PointerType.mouse) point(this); });
     }
 
@@ -33,7 +33,7 @@ public sealed class LostBox
         if (was != now)
         {
             Root.EnableInClassList("lost-unknown", now == Look.Unknown); Root.EnableInClassList("lost-ready", now == Look.Ready); Root.EnableInClassList("lost-claimed", now == Look.Claimed);
-            Ui.Show(glass, now == Look.Claimed ? "ic_check" : "ic_patience"); stamp.EnableInClassList("lost-in", now == Look.Claimed);
+            Ui.Show(glass, now == Look.Claimed ? "ic_check" : "ic_patience"); stamp.EnableInClassList("lost-in", now == Look.Claimed); ((Stop)Root.userData).Sign = now == Look.Ready ? "pad_a" : null;
         }
         number.Say(now switch { Look.Ready => "+" + worth, Look.Claimed => Num.Short(has), _ => has + "/" + need }); Ui.Fill(fill, has / (float)need);
         if (more && was != Look.None) { Ui.Pop(Thing, .5f, Feel.Rnd(-.2f, .2f)); Ui.Pop(pill, .6f); }
@@ -104,7 +104,8 @@ public sealed class LostTag
         Root = Ui.Box("lost-tag", body = Ui.Box("lost-tag-body", back = Ui.Pic("tag", "lost-tag-back"), pic = Ui.Box("pic lost-tag-pic", Ui.Text("?", "h lost-tag-ask")), Ui.Box("lost-tag-words", name = Ui.Text("", "h lost-tag-name"), line = Ui.Text("", "lost-tag-line"),
             foot = Ui.Box("lost-tag-foot", sign = Ui.Box("pic lost-tag-sign"), Ui.Box("lost-tag-where", lane = Ui.Text("", "h lost-tag-lane"), ever = Ui.Text("", "lost-tag-ever")),
                 bar = Ui.Box("lost-tag-bar", Ui.Box("lost-pill-well", fill = Ui.Box("lost-pill-fill")), count = Ui.Text("", "h lost-tag-count"), Ui.Pic("ic_patience", "lost-tag-glass"))))).Solid());
-        Ui.Tap(body, tap, null);
+        // Without a pointer the thing itself does the same.
+        Ui.Tap(body, tap, null); body.userData = null;
     }
 
     /// <summary>Shows a thing, or with -1 what to do when there is none.</summary>

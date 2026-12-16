@@ -5,7 +5,7 @@ using UnityEngine;
 namespace Traffic;
 
 /// <summary>
-/// The street: listens to the rules, moves and draws everything, and turns fingers into presses, openings and sweeps.
+/// The street: listens to the rules, moves and draws everything, and turns fingers, keys and the glove into presses, openings and sweeps.
 /// </summary>
 public sealed class Street
 {
@@ -23,6 +23,7 @@ public sealed class Street
     public readonly Life Life;
     public readonly Show Show;
     public readonly Ticker Ticker;
+    public readonly Glove Glove;
 
     readonly List<Drop> found = new();
     readonly Action<Drop> keep;
@@ -40,10 +41,12 @@ public sealed class Street
     public float Energy { get; private set; }
     /// <summary>When false, the street ignores the player (menus, story scenes).</summary>
     public bool Listening = true;
+    /// <summary>What the player holds, for hints that name a button.</summary>
+    public Grip Grip { get; private set; }
 
     public Street(Game game)
     {
-        Game = game; Rides = new Rides(Town, Sparks); Loot = new Loot(Town, Sparks); Life = new Life(Town, Sparks, Words); Show = new Show(this); Ticker = new Ticker(this);
+        Game = game; Rides = new Rides(Town, Sparks); Loot = new Loot(Town, Sparks); Life = new Life(Town, Sparks, Words); Show = new Show(this); Ticker = new Ticker(this); Glove = new Glove(this);
         Rides.Splashed = r => { Sparks.Spray(Sparks.Splat, r.X, r.Y + .3f, 7, 3.4f, Feel.Any(Paint.Pink, Paint.Yellow, Paint.Sky), .16f, 7, 140, 90, .5f); Sound.Play("splat", .5f, Feel.Rnd(.9f, 1.2f), Pan(r.X), .08f); };
         Loot.Landed = (d, first) => { if (first) Sound.Any("land", 3, .22f, Feel.Rnd(.9f, 1.2f), Pan(d.X), .05f); if (first && (d.C.Painted || d.C.Sunk)) Sound.Play("land_shiny", .4f, 1, Pan(d.X), .1f); };
         Loot.Returned = d => { var c = d.C; d.Owner.Squash.V += 3.2f; Sound.Any("pop", 3, .16f, Feel.Rnd(.8f, 1.1f), Pan(d.X), .05f); Loot.Forget(c); kept.Add(c); };
@@ -208,27 +211,30 @@ public sealed class Street
 
     void Hold(Finger f, float dt)
     {
-        f.Beat += dt; while (f.Beat > 0) { f.Beat -= 1 / 8f; Game.Press(PressBy.Hand); }
+        f.Beat += dt; while (f.Beat > 0) { f.Beat -= 1 / 8f; held = .4f; Game.Press(PressBy.Hand); }
     }
 
-    float keyBeat;
+    float keyBeat, held;
+    /// <summary>Somebody keeps the button down instead of pressing it again and again.</summary>
+    public bool Holding => held > 0;
     public void Input(Hands hands, float dt)
     {
-        hovering = false;
+        hovering = false; Grip = hands.Grip;
         if (!Listening) return; if (Show.Finale.Running) { Show.Finale.Input(hands, dt); return; } if (Show.Blocking) return;
-        foreach (var f in hands.All) if (f.Id == 0 || f.Down || f.Ended) Reach(f, dt);
-        if (hands.KeyBegan) { keyBeat = -.30f; Game.Press(PressBy.Hand); } else if (hands.KeyHeld) { keyBeat += dt; while (keyBeat > 0) { keyBeat -= 1 / 8f; Game.Press(PressBy.Hand); } }
+        foreach (var f in hands.All) if (f.Id == 0 ? !hands.Steers : f.Down || f.Ended) { Reach(f, dt); if (f.Began && f.Pressing) hands.Pressed(); }
+        if (hands.Steers) { Glove.Input(hands, dt); pointer = Glove.At; hovering = Glove.Busy; }
+        if (hands.KeyBegan) { keyBeat = -.30f; Game.Press(PressBy.Hand); if (hands.Grip == Grip.Pad) Buzz.Play(Buzz.Kind.Tick); } else if (hands.KeyHeld) { keyBeat += dt; while (keyBeat > 0) { keyBeat -= 1 / 8f; held = .4f; Game.Press(PressBy.Hand); } }
 
-        Ride over = null; if (hovering) { var v = Rides.At(Game, pointer, .04f, View); over = v?.View as Ride; }
+        Ride over = hands.Steers ? Glove.Aim : null; if (hovering && !hands.Steers) { var v = Rides.At(Game, pointer, .04f, View); over = v?.View as Ride; }
         for (int l = 0; l < 6; l++) for (int s = 0; s < 2; s++) foreach (var v in Game.Queue((Lane)l, (Side)s)) if (v.View is Ride r) { if (r == over && !r.Hover) { r.Squash.V += .8f; } r.Hover = r == over; }
-        Button.Hover = hovering && Button.Hit(pointer);
+        Button.Hover = hovering && !hands.Steers && Button.Hit(pointer);
     }
 
     // ---- every frame -------------------------------------------------------------------------
 
     public void Step(float dt)
     {
-        time += dt; idle += dt; sinceArrival += dt;
+        time += dt; idle += dt; sinceArrival += dt; held -= dt;
         // Hit-stop: the world holds its breath for a few hundredths of a second. The rules do not notice.
         if (stop > 0 && !Calm) { stop -= dt; dt *= .12f; }
         View.Calm = Calm; Sparks.Calm = Calm; Ink.BoilSize = Calm ? 0 : 1; Ink.FlashSize = NoFlash ? .22f : 1; Button.Steady = NoFlash;
@@ -236,9 +242,9 @@ public sealed class Street
         Show.Step(dt); Town.Step(dt); View.Step(Town.TopY, dt); Day.Step(Show.Lanes(LanesOpen), dt);
         Button.Filled = Game.Signal; Button.Needed = Game.Now.SignalSize; Button.Level = Game.WaveLevel; Button.Charge = (float)Game.Wave; Button.Place(View); Button.Step(dt); Ticker.Step(dt);
         Rides.Night = Loot.Night = Life.Night = Day.Night; Rides.PuddleSize = Game.Now.PaintChance > 0 ? .56f + .10f * (Game.Node("paint2")?.Level ?? 0) : 0; Rides.PuddleLeft = Mathf.Max(2.2f, -View.FreeLeft - .8f); Rides.PuddleRight = Mathf.Max(2.2f, View.FreeRight - .8f);
-        Rides.Step(Game, View, dt); Loot.Step(View, dt); Life.Coffee = (Game.Node("coffee")?.Level ?? 0) > 0; Life.Step(Game, View, Button, dt);
+        Rides.Step(Game, View, dt); Loot.Step(View, dt); Life.Coffee = (Game.Node("coffee")?.Level ?? 0) > 0; View.Pair = Together; Life.Step(Game, View, Button, dt);
         var swept = Show.Finale.Running ? null : Life.Sweep(Game, View, Loot, dt); if (swept?.C != null && !swept.C.Taken) { Game.Collect(swept.C); Sound.Play("sweep", .22f, Feel.Rnd(.9f, 1.2f), 0, .2f); }
-        Crowd();
+        Crowd(); Glove.Step(dt);
         Sparks.Season(View, Town.Season, 0, dt); Sparks.Step(dt); Words.Step(dt);
 
         if (!Show.OwnsOtto)
@@ -274,7 +280,7 @@ public sealed class Street
     }
 
     /// <summary>After the ending the two of them stand at the kerb.</summary>
-    bool Together => Game.Walked && !Show.Finale.Running && !Show.OwnsOtto;
+    public bool Together => Game.Walked && !Show.Finale.Running && !Show.OwnsOtto;
 
     /// <summary>Too much cargo on the road: equal pieces that lie close together become one pile.</summary>
     void Crowd()
@@ -292,7 +298,7 @@ public sealed class Street
     {
         var v = View; Ink.Left = v.Left; Ink.Right = v.Right; Ink.Bottom = v.Bottom; Ink.Top = v.Top; float night = Day.Night; ref readonly var mood = ref Day.Now;
         Ink.Begin();
-        Town.DrawBack(Ink, v, mood); if (v.Tall) Life.DrawCart(Ink, true); Town.DrawGround(Ink, v, mood);
+        Town.DrawBack(Ink, v, mood); if (v.Across) Life.DrawCart(Ink, true); Town.DrawGround(Ink, v, mood);
         var watch = Otto.Head;
         for (int l = 5; l >= 0; l--)
         {
@@ -303,8 +309,8 @@ public sealed class Street
         Life.DrawCrew(Ink, v); Loot.Draw(Ink, v, Otto.ShellTop);
         Show.Finale.DrawBehind(Ink); Ink.On(Layer.Front); if (Together && v.Tall) Rhoda.Draw(Ink, night);
         // On a narrow screen he stands so close that his flowers are in front of the button.
-        bool near = v.Tall && !Show.OwnsOtto; if (!Show.HideOtto && !near) Otto.Draw(Ink, night); Show.Finale.DrawFront(Ink); Ink.On(Layer.Front); if (Together && !v.Tall) Rhoda.Draw(Ink, night); if (!v.Tall) Life.DrawCart(Ink, false); Button.Draw(Ink, night); Life.DrawPigeons(Ink, Button); if (near) Otto.Draw(Ink, night);
-        Sparks.Draw(Ink); Words.Draw(Ink); Combo();
+        bool near = v.Tall && !Show.OwnsOtto; if (!Show.HideOtto && !near) Otto.Draw(Ink, night); Show.Finale.DrawFront(Ink); Ink.On(Layer.Front); if (Together && !v.Tall) Rhoda.Draw(Ink, night); if (!v.Across) Life.DrawCart(Ink, false); Button.Draw(Ink, night); Life.DrawPigeons(Ink, Button); if (near) Otto.Draw(Ink, night);
+        Sparks.Draw(Ink); Glove.Draw(Ink); Words.Draw(Ink, View.FreeLeft, View.FreeRight); Combo();
         Show.Draw(Ink);
         Ink.End(mood.Far, mood.Near, time);
     }
@@ -313,7 +319,8 @@ public sealed class Street
     {
         if (comboAge > 1.05f || comboCount <= 0) return;
         float fade = comboAge > .75f ? 1 - (comboAge - .75f) / .3f : 1, s = (.50f + Mathf.Min(.45f, comboCount * .014f)) * (1 + combo * .22f) * Mathf.Lerp(1, View.Size, .5f);
-        Ink.On(Layer.Words); float x = Mathf.Clamp(comboAt.x, View.FreeLeft + 1.2f, View.FreeRight - 1.2f), y = comboAt.y + (1 - fade) * .5f;
-        Ink.Write("+" + Num.Short(comboSum), x, y, s, Feel.Fade(Paint.Lettuce, fade)); if (comboCount >= 5) Ink.Write("×" + comboCount, x, y + s * .95f, s * .55f, Feel.Fade(Paint.Butter, fade));
+        string sum = "+" + Num.Short(comboSum); float wide = Ink.Wide(sum) * s, room = View.FreeRight - View.FreeLeft - .3f; if (wide > room) { s *= room / wide; wide = room; }
+        Ink.On(Layer.Words); float x = Mathf.Clamp(comboAt.x, View.FreeLeft + .15f + wide / 2, View.FreeRight - .15f - wide / 2), y = comboAt.y + (1 - fade) * .5f;
+        Ink.Write(sum, x, y, s, Feel.Fade(Paint.Lettuce, fade)); if (comboCount >= 5) Ink.Write("×" + comboCount, x, y + s * .95f, s * .55f, Feel.Fade(Paint.Butter, fade));
     }
 }

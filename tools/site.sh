@@ -7,7 +7,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 site="$PWD/build/site" game="${GAME_BUILD_DIR:-$PWD/build/release}/web"
 rm -rf "$site"; mkdir -p "$site/play"
-rsync -a --exclude .DS_Store --exclude '*.psd' web/ "$site/"
+rsync -a --exclude .DS_Store --exclude '*.psd' --exclude social.html web/ "$site/"   # social.html is only there to take the picture for links from
 rsync -a --exclude .DS_Store "$game/" "$site/play/"
 touch "$site/.nojekyll"
 du -sh "$site" | cut -f1

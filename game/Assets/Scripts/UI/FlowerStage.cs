@@ -57,7 +57,7 @@ public sealed class FlowerStage : VisualElement
         Add(card = Ui.Box("fl-told",
             Ui.Box(null, title = Ui.Text("", "h fl-told-name"), line = Ui.Text("", "fl-told-line")),
             Ui.Box("fl-told-good", perk = Ui.Text("", "fl-told-perk"), note = Ui.Text("", "fl-told-note")),
-            Ui.Button("fr_yellow", "fl-told-next", Leave, Ui.Text("Into the bouquet", "h btn-text")),
+            Ui.Button("fr_yellow", "fl-told-next", Leave, Ui.Text("Into the bouquet", "h btn-text"), Ui.Glyph("pad_a", "glyph-go")),
             flag = Ui.Pic("fr_flag", "fl-told-flag")).Frame("fr_paper").Solid());
         touch.RegisterCallback<PointerDownEvent>(e => { held = true; Hurry(); }); touch.RegisterCallback<PointerUpEvent>(e => held = false);
         touch.RegisterCallback<PointerLeaveEvent>(e => held = false); touch.RegisterCallback<PointerCancelEvent>(e => held = false);
@@ -89,6 +89,9 @@ public sealed class FlowerStage : VisualElement
     void Quiet() { foreach (var e in new[] { yes, no, loves, lovesNot, bloom, card }) e.RemoveFromClassList("in"); }
 
     // ---- plucking -------------------------------------------------------------------------------
+
+    /// <summary>The same with a button: down for a tap, and held for a finger that stays.</summary>
+    public void Steer(bool down, bool holds) { held = holds; if (down) Hurry(); }
 
     /// <summary>A tap: the next petal at once, or on with the play.</summary>
     public void Hurry()

@@ -126,7 +126,7 @@ Nodes sit along a growing spiral, from the centre outwards, and only neighbours 
 | id | Name | Levels | Effect |
 |---|---|---|---|
 | `whorl1` | First Whorl | 1 | all cargo ×3 (the root) |
-| `look` | Look Both Ways | 1 | vehicles open when you hover or drag over them |
+| `look` | Look Both Ways | 1 | vehicles open when you pass over them |
 | `tail` | Tailgaters | 2 | an opened vehicle may bring another one |
 | `lucky` | Good Manners | 2 | a press may count twice |
 | `paint` | Wet Paint | 1 | a puddle of paint: vehicles that splash through are worth ×3 |
@@ -240,6 +240,8 @@ The view pulls back past the café roof: behind it are six more lanes, another c
 A 5×7 dot display, capitals only, about 12 characters visible, longer lines scroll.
 
 - Teaching: `PRESS` · `AGAIN` · `GOOD. MORE.` · `TAP THE BIKE` · `PICK IT UP` · `NOW SPEND IT`
+- The same with a controller: `PRESS A` · `AGAIN` · `GOOD. MORE.` · `OPEN IT WITH X` · `PICK IT UP` · `SPEND IT WITH Y`. With the keyboard alone: `PRESS SPACE` · `AGAIN` · `GOOD. MORE.` · `OPEN IT WITH TAB` · `PICK IT UP` · `SPEND IT WITH 1`
+- After ten single presses in a row: `OR HOLD IT`, with a controller `OR HOLD A`, with the keyboard `OR HOLD SPACE`
 - Idle: `WAIT` · `WAIT, BUT NICELY` · `YOUR PRESS HAS BEEN NOTED` · `PRESSING HARDER DOES NOT HELP` · `(IT HELPS)` · `THANK YOU FOR HOLDING` · `YOU ARE NUMBER 1 IN THE QUEUE` · `THE QUEUE IS YOU` · `THIS BUTTON IS CONNECTED` · `WE CHECKED` · `LOOK BOTH WAYS. THEN LOOK AGAIN` · `A SNAIL IS NOT A VEHICLE` · `ESTIMATED WAIT: YES` · `PLEASE DO NOT FEED THE PIGEONS` · `THE PIGEONS WORK HERE` · `WALK: 100,000,000,000,000,000 LETTUCE`
 - After a green light: `GREEN! SORT OF` · `TRAFFIC!` · `HERE THEY COME` · `NOT YET THOUGH`
 - Night: `NIGHT RATE APPLIES` · `THE STARS ARE A CROSSING TOO`

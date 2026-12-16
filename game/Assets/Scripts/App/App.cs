@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace Traffic;
 
@@ -19,7 +20,7 @@ public sealed class App : MonoBehaviour
     public Board Board { get; private set; }
     /// <summary>Vehicles that turned up while the player was away, 0 if none.</summary>
     public int Gathered { get; private set; }
-    float sinceSave; bool wiped;
+    float sinceSave; bool wiped; static Grip grip;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Boot()
@@ -30,9 +31,8 @@ public sealed class App : MonoBehaviour
 
     void Awake()
     {
-        Me = this; QualitySettings.vSyncCount = 1;
-        if (Application.isMobilePlatform && Application.platform != RuntimePlatform.WebGLPlayer) { QualitySettings.vSyncCount = 0; Application.targetFrameRate = 60; Screen.sleepTimeout = SleepTimeout.NeverSleep; }
-        Atlas.Load(); Sound.Create(); Music.Create(); Hands = new Hands();
+        Me = this; if (Application.isMobilePlatform && !Picture.Web) Screen.sleepTimeout = SleepTimeout.NeverSleep;
+        Atlas.Load(); Sound.Create(); Music.Create(); Hands = new Hands(grip);
         Begin(Read());
     }
 
@@ -49,21 +49,21 @@ public sealed class App : MonoBehaviour
 
     void Update()
     {
-        float dt = Mathf.Min(Time.deltaTime, .1f);
-        Hands.Step(Street.View, dt);
+        float dt = Mathf.Min(Time.deltaTime, .1f); Picture.Step();
+        Hands.Learning = Game.Lesson >= 0; Hands.Step(Street.View, dt); Buzz.InPad = Hands.Grip == Grip.Pad; Buzz.Pad = Hands.Pad.Device; Buzz.Step();
         Street.Input(Hands, dt);
         Game.Tick(dt);
         Board.Step(dt);
         Street.Step(dt);
         Street.Draw();
-        var end = Street.Show.Finale; if (end.Tune) Music.Only("m_finale", .5f, 9); else if (end.Encore) Music.Street(6, 1); else if (Board.Hud.Overture) Music.Only("m_title", .9f, 9); else if (Board.Open is ShellSheet) Music.Only("m_shell"); else Music.Street(Street.Show.Away || end.Running ? 0 : Street.LanesOpen, Street.Energy);
+        var end = Street.Show.Finale; if (end.Tune) Music.Only("m_finale", .5f, 9); else if (end.Encore) Music.Street(6, 1); else if (Board.Hud.Overture) Music.Only("m_title", .9f, 9); else if (Board.Open is ShellSheet || Board.Below is ShellSheet) Music.Only("m_shell"); else Music.Street(Street.Show.Away || end.Running ? 0 : Street.LanesOpen, Street.Energy);
         sinceSave += dt; if (sinceSave > SaveEvery) Write();
     }
 
-    /// <summary>The web page says how much of the canvas lies under notches and rounded corners: left, top, right and bottom, in pixels.</summary>
+    /// <summary>The web page says how much of the canvas lies under notches and rounded corners: left, top, right and bottom, in pixels. And how many of those make an inch.</summary>
     public void Insets(string text)
     {
-        var n = text.Split(' '); if (n.Length == 4 && float.TryParse(n[0], out float l) && float.TryParse(n[1], out float t) && float.TryParse(n[2], out float r) && float.TryParse(n[3], out float b)) Board.Insets = new Vector4(l, t, r, b);
+        var n = text.Split(' '); if (n.Length == 5 && int.TryParse(n[0], out int l) && int.TryParse(n[1], out int t) && int.TryParse(n[2], out int r) && int.TryParse(n[3], out int b) && int.TryParse(n[4], out int dots)) { Board.Insets = new Vector4(l, t, r, b); Board.Dots = dots; }
     }
 
     // ---- saving -------------------------------------------------------------------------------
@@ -119,14 +119,15 @@ public sealed class App : MonoBehaviour
 
     public void StartOver()
     {
-        wiped = true; Drop(Key); Drop(Spare); PlayerPrefs.Save(); Me = null;
-        UnityEngine.SceneManagement.SceneManager.LoadScene(0); Boot2();
+        // Only the settings stay, and what the player has in his hands.
+        var fresh = new Save(); grip = Hands.Grip; Settings.CopyTo(fresh); wiped = true; Drop(Key); Drop(Spare); Put(Key, fresh.ToText()); PlayerPrefs.Save(); Me = null;
+        SceneManager.sceneLoaded += Again; SceneManager.LoadScene(0);
     }
 
-    static void Boot2() { var go = new GameObject("Restart"); DontDestroyOnLoad(go); go.AddComponent<Restart>(); }
-    sealed class Restart : MonoBehaviour { void Start() { Me = new GameObject("App").AddComponent<App>(); Destroy(gameObject); } }
+    /// <summary>The new game begins once the old one is gone, whoever asked for it: a click and the controller come at different times within a frame.</summary>
+    static void Again(Scene scene, LoadSceneMode mode) { SceneManager.sceneLoaded -= Again; Boot(); }
 
-    void OnApplicationPause(bool paused) { if (paused) Write(); }
-    void OnApplicationFocus(bool focus) { if (!focus) Write(); }
-    void OnApplicationQuit() => Write();
+    void OnApplicationPause(bool paused) { if (paused) { Buzz.Still(); Write(); } }
+    void OnApplicationFocus(bool focus) { if (!focus) { Buzz.Still(); Write(); } }
+    void OnApplicationQuit() { Buzz.Still(); Write(); Picture.Reset(); }
 }

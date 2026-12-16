@@ -10,11 +10,12 @@ public sealed class ShellSheet : Sheet
 {
     static readonly Color32 gold = Feel.Hex(0xffe08a);
 
-    ShellStage stage; ShellCard card; ShellOtto otto; ShellIris iris; VisualElement purse, glass, go, goFace, pocket; Label have, told, next, keeps;
+    ShellStage stage; ShellCard card; ShellOtto otto; ShellIris iris; Stop off; VisualElement purse, glass, gear, go, goFace, pocket; Label have, told, next, keeps;
     readonly List<(float at, Action act)> soon = new(); float time, shown, lastBuy = -9, holding = -1, telling, nudge, shimmer = 2.5f; int said, streak, hops, guests, letters;
     string story = ""; bool arriving, leaving, crowning, brief;
 
     public override bool CanClose => !Game.InShell;
+    public override bool Leaving => leaving;
 
     /// <summary>How bright a light may be. Less for people who don't like flashes.</summary>
     float Glare => Board.App.Settings.NoFlash ? .35f : .95f;
@@ -30,13 +31,32 @@ public sealed class ShellSheet : Sheet
         card = new ShellCard { Press = on => holding = on && Buy() ? 0 : -1 };
         purse = Ui.Box("sh-purse", glass = Ui.Pic("ic_patience", "sh-purse-glass"), Ui.Box("sh-purse-words", have = Ui.Text("", "h sh-purse-number"), Ui.Text("Patience", "sh-purse-name"))).Frame("fr_pill");
         var after = Ui.Box("sh-go-next", next = Ui.Text("", "sh-go-small"), pocket = Ui.Pic("ic_lettuce", "sh-go-leaf"), keeps = Ui.Text("", "sh-go-small"));
-        go = Ui.Box("sh-go", goFace = Ui.Box("sh-go-face", Ui.Button("fr_yellow", "sh-go-btn", SetOff, Ui.Text("Set off", "h sh-go-text"), after)));
-        Root.With(Ui.Box("sh-back"), stage, otto = new ShellOtto(), told = Ui.Text("", "sh-told"), purse, card.Root, go, iris = new ShellIris());
+        var leave = Ui.Button("fr_yellow", "sh-go-btn", SetOff, Ui.Text("Set off", "h sh-go-text"), after, Ui.Glyph("pad_y", "glyph-go")); off = (Stop)leave.userData; go = Ui.Box("sh-go", goFace = Ui.Box("sh-go-face", leave));
+        // The chosen node has a ring of its own. The button of the controller is the button on the card.
+        foreach (var n in stage.Nodes) n.Root.userData = new Stop { At = n.Root, Bare = true, Place = () => stage.Place(n), Look = on => { if (!on) return; if (stage.Chosen != n) Choose(n, true); stage.Follow(); }, Hold = on => card.Push(on) };
+        // A controller and the keyboard have a button for the settings, so the ring passes the gear by.
+        gear = Hud.Gear(Board).Css("sh-gear"); gear.userData = null;
+        Root.With(Ui.Box("sh-back"), stage, otto = new ShellOtto(), told = Ui.Text("", "sh-told"), purse, gear, card.Root, go, iris = new ShellIris());
         // While he is still arriving, any touch only skips the scene.
         Root.RegisterCallback<PointerDownEvent>(e => { if (arriving) { Skip(); e.StopPropagation(); } }, TrickleDown.TrickleDown); Board.Resized += Lay;
     }
 
     public override void Closed() => Board.Resized -= Lay;
+
+    bool Pad => Board.App.Hands.Grip == Grip.Pad;
+    public override VisualElement First => stage.Chosen != null ? stage.Chosen.Root : Pad ? stage.Nodes[0].Root : off.At;
+    /// <summary>A controller has a button for setting off. Nobody should leave because he went one node too far.</summary>
+    public override void Stops(List<Stop> into) { base.Stops(into); if (Pad) into.Remove(off); }
+
+    /// <summary>Any button skips his arrival. Later Y sets off, and the right stick brings the shell closer.</summary>
+    public override bool Steer(Hands hands)
+    {
+        if (arriving) { if (hands.Ok || hands.Back || hands.Grab || hands.Pad.Began(PadKey.Y)) Skip(); return true; }
+        if (leaving) return true; if (hands.Pad.Began(PadKey.Y)) { off.Tap(); return true; }
+        // With nothing to buy the card has something to say. It stays until somebody wants to look around.
+        if (Pad && stage.Chosen == null && hands.Way == default) return true;
+        float look = hands.Pad.Look.y; if (Mathf.Abs(look) > .1f) stage.Lean(look * Time.unscaledDeltaTime * 1.8f); return false;
+    }
 
     // ---- layout ---------------------------------------------------------------------------------
 
@@ -47,8 +67,8 @@ public sealed class ShellSheet : Sheet
     /// </summary>
     void Lay()
     {
-        float w = Board.Width, h = Board.Height; bool tall = Board.Tall, broad = tall && w > 500, low = !tall && h < 620, small = h < (tall ? 880 : 372), tiny = h < (tall ? 720 : 372); brief = tall ? h < 780 && !broad : tiny || low && w < 842;
-        Root.EnableInClassList("sh-small", small); Root.EnableInClassList("sh-tiny", tiny); Root.EnableInClassList("sh-broad", broad); told.EnableInClassList("brief", brief); otto.Flip = tall; card.Terse = tiny; card.Narrow = tall && small; stage.Pixel = otto.Pixel = 1 / Board.Scale;
+        float w = Board.Width, h = Board.Height; bool tall = Board.Tall, broad = tall && w > 500, low = Board.Low, small = h < (tall ? 880 : 372), tiny = h < (tall ? 720 : 372); brief = tall ? h < 780 && !broad : tiny || low && w < 842;
+        Root.EnableInClassList("sh-small", small); Root.EnableInClassList("sh-tiny", tiny); Root.EnableInClassList("sh-broad", broad); told.EnableInClassList("brief", brief); otto.Flip = tall; if (tall || low) purse.Add(gear); else if (gear.parent == purse) Root.Insert(Root.IndexOf(purse) + 1, gear); card.Terse = tiny; card.Narrow = tall && small; stage.Pixel = otto.Pixel = 1 / Board.Scale;
         if (tall) LayTall(w, h, small, tiny, broad); else LayWide(w, h, low);
         stage.Frame(true); Tell(); if (stage.Chosen != null) card.Show(stage.Chosen.Data, Game.S.Patience); else Rest();
     }
@@ -63,10 +83,11 @@ public sealed class ShellSheet : Sheet
 
     void LayWide(float w, float h, bool low)
     {
-        float side = Mathf.Max(0, (w - 1760) / 2), left = side + (low ? 10 : 20), column = low ? Mathf.Clamp(w - 700, 100, 142) : 256, high = otto.Fit(column, low ? 150 : 238, Game.S.Run), line = column + (brief ? 28 : 12);
+        // With big letters on a small tablet the card takes most of the room, and he has to be as small as on a phone.
+        bool slim = low || w < 1100; float side = Mathf.Max(0, (w - 1760) / 2), left = side + (low ? 10 : 20), column = slim ? Mathf.Clamp(w - 700, 100, 142) : 256, high = otto.Fit(column, low ? 150 : 238, Game.S.Run), line = column + (brief ? 28 : 12);
         purse.style.left = otto.style.left = left; told.style.left = left - 6; told.style.width = line + (brief ? 18 : 0); told.style.bottom = high + (low ? 8 : 24); card.Root.style.right = go.style.right = side + (low ? 10 : 34);
-        letters = (int)(line / (low ? 5.9f : 8.3f)); card.Letters = low ? 34 : 36; card.Title = low ? 17 : 40;
-        stage.Room = low ? new Rect(column + 14, 5, w - column - 290, h - 22) : new Rect(side + 280, 22, w - 2 * side - 692, h - 44); stage.Closest = low ? 124 : 205; stage.Label = low ? .56f : .92f;
+        Root.EnableInClassList("sh-slim", slim && !low); letters = (int)(line / (low ? 5.9f : slim ? 6.9f : 8.3f)); card.Letters = low ? 34 : 36; card.Title = low ? 17 : 40;
+        stage.Room = low ? new Rect(column + 14, 5, w - column - 290, h - 22) : slim ? new Rect(column + 26, 14, w - column - 430, h - 28) : new Rect(side + 280, 22, w - 2 * side - 692, h - 44); stage.Closest = slim ? 124 : 205; stage.Label = low ? .56f : slim ? .66f : .92f;
     }
 
     /// <summary>What he came for. Every sentence has its own line, a long one has two.</summary>

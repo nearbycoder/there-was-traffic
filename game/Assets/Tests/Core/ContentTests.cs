@@ -129,8 +129,9 @@ public sealed class ContentTests
     [Test]
     public void TheDisplayHasCapitalsOnly()
     {
-        foreach (string line in Content.Lessons.Concat(Content.IdleLines).Concat(Content.GreenLines).Concat(Content.NightLines)) Assert.AreEqual(line.ToUpperInvariant(), line);
-        Assert.AreEqual(6, Content.Lessons.Length);
+        foreach (string line in Content.Lessons.Concat(Content.PadLessons).Concat(Content.KeyLessons).Concat(Content.IdleLines).Concat(Content.GreenLines).Concat(Content.NightLines)) Assert.AreEqual(line.ToUpperInvariant(), line);
+        // Every way to play gets the same lessons.
+        foreach (var lessons in new[] { Content.Lessons, Content.PadLessons, Content.KeyLessons }) Assert.AreEqual(6, lessons.Length);
     }
 
     [Test]

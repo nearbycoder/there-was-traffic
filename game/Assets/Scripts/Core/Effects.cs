@@ -42,7 +42,7 @@ static class Effects
         {
             case "whorl1": return "cargo " + Num.Times(level == 0 ? 1 : Balance.FirstWhorl);
             case "whorl2": return "cargo " + Num.Times(level == 0 ? 1 : Balance.SecondWhorl);
-            case "look": return level == 0 ? "tap" : "hover or drag";
+            case "look": return level == 0 ? "one by one" : "in passing";
             case "tail": return Num.Percent(Balance.Tail[level]) + " chance";
             case "lucky": return Num.Percent(Balance.Lucky[level]) + " chance";
             case "paint": return Num.Percent(Balance.Paint[level]) + " splashed";

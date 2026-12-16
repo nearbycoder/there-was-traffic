@@ -15,7 +15,7 @@ Otto is a snail. He is late for a date at Café Lento, which is right across the
 
 ## Your first five minutes
 
-1. **Press the button.** Every press fills the signal. Tap, click, hold, or use the space bar.
+1. **Press the button.** Every press fills the signal. Tap, click, hold, or use the space bar or a controller.
 2. **Stop the traffic.** When the light turns green, vehicles pull up at the crossing. Tap one: the driver gets a fright and drops the cargo.
 3. **Pick it all up.** Cargo is lettuce, and lettuce pays for **Roadworks**: shorter waits, better cargo and a whole new lane. Then another. There are six, from the Bikeway to the Milky Way.
 4. **Claim what nobody came back for.** Enough copies of one item can be claimed in the Lost & Found for **Patience**.
@@ -29,9 +29,19 @@ There is an ending. It takes a little over an hour to get across.
 | --- | --- | --- | --- | --- |
 | Touch | Tap or hold the button | Tap, or drag across the road | Tap a sign, or hold it to buy more | Tap the round buttons |
 | Mouse | Click or hold the button | Click, or drag across the road | Click a sign, or hold it | Click the round buttons |
-| Keyboard | Space | | 1 to 9 | Esc |
+| Keyboard | <kbd>Space</kbd>, or hold it | The arrow keys move a glove, <kbd>Tab</kbd> opens the nearest vehicle | <kbd>1</kbd> to <kbd>9</kbd> | <kbd>Shift</kbd> and an arrow key, <kbd>Esc</kbd> to leave |
+| Controller | <kbd>A</kbd>, or hold it | The left stick moves the glove, <kbd>X</kbd> or the right trigger opens the nearest vehicle | <kbd>LB</kbd> and <kbd>RB</kbd> choose a sign, <kbd>Y</kbd> buys it | The D-pad, <kbd>B</kbd> to leave |
 
-The settings have separate volumes for music and sounds, and switches for screen shake and flashes. The game saves by itself on the device or in the browser profile. Clearing the site's data removes the browser's save.
+You can switch from one to the other at any moment. With a controller in your hands, the game shows its buttons wherever you need them, and every menu works without a pointer.
+
+The settings are behind the gear, <kbd>Esc</kbd> and the controller's Menu button. They have four pages:
+
+- **General:** less shaking, no flashes, vibration.
+- **Sound:** music and sound effects, each with a switch and a volume of its own.
+- **Display:** resolution, full screen, frame rate and the size of the interface. What there is to choose depends on the device.
+- **Controls:** all of the above with pictures, and the speed of the glove.
+
+The game saves by itself on the device or in the browser profile. Clearing the site's data removes the browser's save.
 
 ## Where to play
 

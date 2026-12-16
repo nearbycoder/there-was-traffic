@@ -31,8 +31,8 @@ SIZE, PAD = 2048, 4
 CARGO = """baguette bike_bell newspaper lunchbox helmet traffic_cone fuzzy_dice spare_tire coffee air_freshener suitcase pocket_watch whistle coal ticket
 anchor rubber_duck bottle life_ring crab peanuts neck_pillow black_box pilot_hat perfume moon_rock space_helmet alien_ticket star_jar tiny_planet""".split()
 # Only in the interface, or in both places. Everything else is only in the street.
-UI_ONLY = ("ic_", "up_", "val_", "nd_", "stamp_", "fr_", "tag", "citation", "speech", "logo")
-UI_AND_STREET = ("ic_hand",)
+UI_ONLY = ("ic_", "up_", "val_", "nd_", "stamp_", "fr_", "pad_", "key_", "mouse_", "touch_", "tag", "citation", "speech", "logo")
+UI_AND_STREET = ("ic_hand", "pad_x", "key_tab")
 UI_ALSO = set(CARGO) | {"mabel", "pigeon", "mole_crew", "taxi", "otto", "rhoda", "ic_lettuce", "ic_patience", "w_new", "w_bloom", "w_loves", "w_lovesnot"} | {f"fx_{n}" for n in "star spark heart petal leaf puff_a ring burst rays confetti_a confetti_b confetti_c note_a note_b zzz".split()} \
     | {f"item_{n}" for n in "bouquet_small bouquet_big glasses umbrella cake mitt mints".split()}
 # Flowers that are plucked in the interface come as separate parts: icons "daisy.stem", "daisy.petal", "daisy.centre". Where they go is in the street's record of the same drawing.
@@ -43,7 +43,7 @@ SCALE = {"skyline": .45, "skyline_lit": .45, "hills": .45, "string_lights": .6, 
          "cafe": .8, "bookshop": .68, "laundrette": .68, "clock_shop": .68, "snail_mail": .68, "cinema": .68, "bakery": .68, "house_tall": .68, "house_round": .68,
          "cloud_a": .5, "cloud_b": .5, "cloud_c": .5, "sun": .6, "moon": .7, "flower_cart": .75, "ic_lettuce": .6, "ic_patience": .6}
 PREFIX = {"tree_": .62, "bush_": .62, "lane_": .85}
-UI_SCALE = {"tag": .62, "logo": .75, "logo_small": .6, "citation": .7, "speech": .5, "otto": .6, "otto_bare": .6, "rhoda": .6}
+UI_SCALE = {"tag": .62, "logo": .75, "logo_small": .6, "citation": .7, "speech": .5, "otto": .6, "otto_bare": .6, "rhoda": .6, "pad_whole": .75}
 # Frames from art/src/frames.py: how much of the left, top, right and bottom edge keeps its shape, in interface units of three pixels.
 FRAMES = {"fr_card": (24, 24, 24, 25), "fr_paper": (34, 34, 34, 35), "fr_sign": (26, 26, 26, 27), "fr_blue": (26, 26, 26, 27), "fr_brown": (26, 26, 26, 27), "fr_dark": (29, 29, 29, 30), "fr_pill": (27, 26, 27, 27),
           "fr_well": (17, 17, 17, 17), **{f"fr_{c}": (22, 21, 22, 27) for c in ("yellow", "green", "red", "azure", "white", "grey")}, "fr_dot": (17, 17, 17, 17), "fr_her": (44, 25, 25, 37), "fr_him": (25, 25, 44, 37), "fr_post": (0, 8, 0, 8)}

@@ -31,13 +31,18 @@ public sealed class LostSheet : Sheet
         for (int i = 0; i < bays.Length; i++) wall.Add((bays[i] = new LostBay(i, i == 0 || seen != null && seen.Contains((char)('0' + i)))).Root);
         for (int i = 0; i < boxes.Length; i++) bays[i / Content.ItemsPerLane].Root.Insert(i % Content.ItemsPerLane, (boxes[i] = new LostBox(i, Tap, Choose)).Root);
 
-        tag = new LostTag(() => { if (chosen != null && chosen.Ready) Claim(chosen); else { tag.Swing(.6f); Sound.Play("tab", .4f, 1, 0, .03f); } }); clerk = new LostClerk("raccoon", "lost-clerk"); var bell = new LostCanvas("lost-bell", Bell).Solid(); Ui.Tap(clerk, () => Ring(clerk), null); Ui.Tap(bell, () => Ring(bell), null);
+        tag = new LostTag(() => { if (chosen != null && chosen.Ready) Claim(chosen); else { tag.Swing(.6f); Sound.Play("tab", .4f, 1, 0, .03f); } }); clerk = new LostClerk("raccoon", "lost-clerk"); var bell = new LostCanvas("lost-bell", Bell).Solid(); Ui.Tap(clerk, () => Ring(clerk), null); clerk.userData = null; Ui.Tap(bell, () => Ring(bell), null);
         bubble = Ui.Box("lost-bubble", says = Ui.Text("", "lost-bubble-text")).Frame("fr_her"); plate = Ui.Box("lost-found", found = Ui.Text("", "h lost-found-text"));
-        offer = Ui.Box("lost-offer", Ui.Button("fr_yellow", "lost-all", ClaimAll, Ui.Text("Claim all", "h lost-all-name"), Ui.Box("lost-all-pays", sum = Ui.Text("", "h lost-all-name"), Ui.Pic("ic_patience", "lost-all-glass"))));
+        offer = Ui.Box("lost-offer", Ui.Button("fr_yellow", "lost-all", ClaimAll, Ui.Text("Claim all", "h lost-all-name"), Ui.Box("lost-all-pays", sum = Ui.Text("", "h lost-all-name"), Ui.Pic("ic_patience", "lost-all-glass")), Ui.Glyph("pad_y", "glyph-go")));
         title = Ui.Box("lost-title", Ui.Box("lost-chain lost-chain-a"), Ui.Box("lost-chain lost-chain-b"), Ui.Box("lost-title-card", Ui.Pic("ic_book", "lost-title-icon"), Ui.Text("Lost & Found", "h lost-title-name")).Frame("fr_brown"));
         purse = Ui.Box("lost-purse", glass = Ui.Pic("ic_patience", "lost-purse-glass"), patience = Ui.Text("", "h lost-purse-number")).Frame("fr_pill");
-        Root.With(new LostCanvas("lost-room", Wallpaper), view, front = new LostCanvas("lost-front", Front), clerk, bubble, counter = new LostCanvas("lost-desk", Counter), bell, tag.Root, plate, offer, title, purse, Ui.Button("fr_round", "lost-cross", () => Board.Close(), Ui.Pic("ic_close", "cross-pic")));
+        Root.With(new LostCanvas("lost-room", Wallpaper), view, front = new LostCanvas("lost-front", Front), clerk, bubble, counter = new LostCanvas("lost-desk", Counter), bell, tag.Root, plate, offer, title, purse, Cross("lost-cross"));
     }
+
+    public override VisualElement First => chosen?.Root;
+
+    /// <summary>Y claims everything that can be claimed.</summary>
+    public override bool Steer(Hands hands) { if (hands.Pad.Began(PadKey.Y) && (line.Count > 0 || Game.ClaimsReady > 0)) ClaimAll(); return false; }
 
     public override void Refresh()
     {
@@ -57,10 +62,11 @@ public sealed class LostSheet : Sheet
     void Lay()
     {
         // On a short screen, a tablet or a small phone, everything is a little tighter.
-        float w = Board.Width, h = Board.Height; bool tall = Board.Tall, low = !tall && h < 620, tight = tall ? h < 880 : h < 440; Root.EnableInClassList("lost-tight", tight); Root.EnableInClassList("lost-narrow", tall && w < 420); Root.EnableInClassList("lost-short", !tall && h < 850); Root.EnableInClassList("lost-mute", !tall && h < 786);
-        float top = tall ? 62 : low ? 44 : 84, side = tall ? 0 : low ? 168 : Mathf.Clamp(w * .185f, 236, 310), desk = low ? 0 : tight ? 120 : tall ? 138 : 108, edge = tall ? 5 : low ? 6 : 30;
-        (post, beam, lip, crown, foot) = low ? (9, 23, 21, 9, 4) : tight ? (9, 24, 23, 10, 54) : tall ? (9, 26, 23, 12, 62) : (20, 44, 34, 30, 12); float mid = tall ? 0 : post + 2; int across = tall ? 1 : 2, rows = Content.LaneCount / across;
+        float w = Board.Width, h = Board.Height; bool tall = Board.Tall, low = Board.Low, tight = tall ? h < 880 : h < 440; Root.EnableInClassList("lost-tight", tight); Root.EnableInClassList("lost-narrow", tall && w < 420); Root.EnableInClassList("lost-short", !tall && h < 850); Root.EnableInClassList("lost-mute", !tall && h < 786); bool brief = !tall && !low && h < 700; Root.EnableInClassList("lost-brief", brief); Root.EnableInClassList("lost-mini", low && h < 385);
+        float top = tall ? 62 : low ? 44 : 84, side = tall ? 0 : low ? 168 : Mathf.Clamp(w * .185f, 236, 310), desk = low ? 0 : tight ? 120 : tall ? 138 : brief ? 72 : 108, edge = tall ? 5 : low ? 6 : 30;
+        (post, beam, lip, crown, foot) = low ? (9, 23, 21, 9, 4) : tight ? (9, 24, 23, 10, 54) : tall ? (9, 26, 23, 12, 62) : brief ? (18, 40, 33, 20, 8) : (20, 44, 34, 30, 12); float mid = tall ? 0 : post + 2; int across = tall ? 1 : 2, rows = Content.LaneCount / across;
         float room = h - top - desk, width = w - side - edge * 2, row = Mathf.Max(beam + lip + 48, (room - crown - foot) / rows), bay = (width - post * 2 - mid * (across - 1)) / across, box = bay / Content.ItemsPerLane;
+        Root.EnableInClassList("lost-slim", !tall && !low && bay < 340);
         // When the shelves are higher than the room they slide, but the top and the plinth of the cabinet stay.
         float shelves = crown + row * rows; bool slide = shelves + foot > room + 1; float under = slide ? crown / 2 : 0; Put(view, edge, top + under, width, room - under - (slide ? foot : 0));
         wall.style.marginTop = -under; wall.style.height = shelves + (slide ? 2 : foot); Put(front, edge, top, width, room); front.Visible(slide);
@@ -70,6 +76,8 @@ public sealed class LostSheet : Sheet
             for (int k = 0; k < Content.ItemsPerLane; k++) Put(boxes[i * Content.ItemsPerLane + k].Root, k * box, beam, box, row - beam);
         }
         wood.Again(); front.Again(); counter.Again(); title.style.left = offer.style.left = tall || low ? StyleKeyword.Null : edge + width / 2; tag.Lay(tall ? w - 12 : 0, tight ? 104 : 120);
+        // With little room beside the cabinet the tag is smaller, so that it hides nothing.
+        tag.Root.style.scale = tall || low ? StyleKeyword.Null : new Scale(Vector2.one * Mathf.Clamp((side - 130) / 129, .8f, 1));
     }
 
     void Wallpaper(Painter2D p, Rect r)
@@ -128,7 +136,7 @@ public sealed class LostSheet : Sheet
             if (boxes[i].Refresh(Game)) { Ui.Pop(boxes[i].Root, .6f); Sound.Play("land_shiny", .4f, 1, 0, .2f); }
             if (Game.IsFound(i)) kinds++; if (Game.CanClaim(i)) { ready++; worth += Game.ClaimWorth(i); } else if (!Game.IsClaimed(i)) left++;
         }
-        bool many = ready > 1 || line.Count > 0; found.Say($"{kinds} of {Content.ItemCount} found"); patience.Say((Game.S.Patience - owed).ToString()); if (worth > 0) sum.Say("+" + worth); offer.EnableInClassList("lost-in", many); if (chosen != null) tag.Show(Game, chosen.Item);
+        bool many = ready > (Board.App.Hands.Grip == Grip.Pad ? 0 : 1) || line.Count > 0; found.Say($"{kinds} of {Content.ItemCount} found"); patience.Say((Game.S.Patience - owed).ToString()); if (worth > 0) sum.Say("+" + worth); offer.EnableInClassList("lost-in", many); if (chosen != null) tag.Show(Game, chosen.Item);
         string remark = asideFor > 0 ? aside : kinds == 0 ? "Slow day. Nobody's lost a\u00a0thing." : ready > 0 ? "These are yours. Allegedly." : left == 0 ? "Nothing left to stamp. Lovely." : "I only look after things. Allegedly.";
         if (says.text != remark) { says.Say(remark); Ui.Pop(says, .5f); } bubble.EnableInClassList("lost-in", age > RollAfter && !(Board.Tall && many));
     }
@@ -166,6 +174,8 @@ public sealed class LostSheet : Sheet
         int pay = Game.Claim(b.Item); if (pay <= 0) return; owed += pay; Sound.Play("tab", .5f, .9f, 0, .03f);
         // While others are waiting the notes go up. The last one gets the whole chord, and so does one alone.
         int note = line.Count > 0 ? LostTune.Step(row - line.Count - 1, row) : -1; b.Strike(() => Stamped(b, pay, note));
+        // Without a pointer the ring goes on to the next one that waits.
+        if (line.Count == 0 && Board.App.Hands.Steers) for (int i = 1; i < boxes.Length; i++) if (boxes[(b.Item + i) % boxes.Length] is var next && Game.CanClaim(next.Item)) { Board.Ring.Go(next.Root.userData as Stop); break; }
     }
 
     /// <summary>The stamp hits: the whole shelf jumps, and the Patience sets off for the counter.</summary>

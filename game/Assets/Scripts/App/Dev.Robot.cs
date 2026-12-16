@@ -15,12 +15,13 @@ public sealed partial class Dev
     public static Action<string> Snap;
     Coroutine robot; float started; int pictures; static string stuckOn;
 
-    public static string Robot(float speed)
+    /// <summary>Sends the robot off. With a controller it has to do everything by hand.</summary>
+    public static string Robot(float speed, bool pad = false)
     {
         Play(0, false, false, false); Diary = ""; Time.timeScale = speed; if (Me.robot != null) Me.StopCoroutine(Me.robot); Me.started = Time.time; Me.pictures = 0;
         var g = A.Game; g.LaneOpened += l => Note($"lane {l}"); g.Bought += r => { if (r.Level == 1) Note("bought " + r.Def.Id); }; g.CitationEarned += c => Note("citation " + c); g.Story += k => Note("story " + k);
         g.ClaimReady += i => Note("claim ready " + Content.Items[i].Name); g.TruckCame += t => Note("ice cream truck"); g.FlowerPicked += f => Note($"flower {f.Flower} bloom {f.Bloom}"); g.Grown += n => Note($"grew {n.Def.Id} {n.Level}");
-        Me.robot = Me.StartCoroutine(Me.Whole()); Me.StartCoroutine(Me.Album()); return "ok";
+        Me.robot = Me.StartCoroutine(pad ? Me.ByPad() : Me.Whole()); Me.StartCoroutine(Me.Album()); return "ok";
     }
 
     static string Now => TimeSpan.FromSeconds(Time.time - Me.started).ToString(@"h\:mm\:ss");

@@ -24,15 +24,20 @@ public sealed class TicketSheet : Sheet
     {
         Root.Solid().Css("tickets").styleSheets.Add(Resources.Load<StyleSheet>("UI/tickets"));
         view = new ScrollView(ScrollViewMode.Vertical) { horizontalScrollerVisibility = ScrollerVisibility.Hidden, verticalScrollerVisibility = ScrollerVisibility.Hidden, touchScrollBehavior = ScrollView.TouchScrollBehavior.Elastic, mouseWheelScrollSize = 60 };
-        view.Css("ticket-view").Add(pane = Ui.Box("ticket-pane", knock = Ui.Box("ticket-knock").Solid())); Ui.Tap(knock, Knock, null);
+        view.Css("ticket-view").Add(pane = Ui.Box("ticket-pane", knock = Ui.Box("ticket-knock").Solid())); Ui.Tap(knock, Knock, null); knock.userData = null;
         for (int i = 0; i < slips.Length; i++) pane.Add((slips[i] = new TicketSlip(i, Game, Tap)).Root);
-        for (int i = 0; i < wipers.Length; i++) { wipers[i] = new LostCanvas("ticket-wiper", car.Wiper).Solid(); Ui.Tap(wipers[i], Sweep, null); }
+        for (int i = 0; i < wipers.Length; i++) { wipers[i] = new LostCanvas("ticket-wiper", car.Wiper).Solid(); Ui.Tap(wipers[i], Sweep, null); wipers[i].userData = null; }
         plate = Ui.Box("ticket-plate", new LostCanvas("ticket-fill", TicketCar.Plate), Ui.Pic("nd_whorl", "ticket-plate-snail"), many = Ui.Text("", "h ticket-plate-many"), Ui.Box("ticket-plate-dot"), worth = Ui.Text("", "h ticket-plate-worth"), what = Ui.Text("", "ticket-plate-what"));
         bubble = Ui.Box("ticket-bubble", Ui.Box("ticket-bubble-back").Frame("fr_her"), says = Ui.Text("", "ticket-bubble-text"));
         glass = Ui.Box("ticket-glass", inside = new LostCanvas("ticket-layer", car.Inside), driver = new LostClerk("dog", "ticket-driver"), front = new LostCanvas("ticket-layer", car.Front), bubble); driver.pickingMode = PickingMode.Ignore;
         Root.Add(street = new LostCanvas("ticket-layer", car.Street)); Root.Add(whole = Ui.Box("ticket-car", glass, view, body = new LostCanvas("ticket-layer", car.Body), wipers[0], wipers[1], Ui.Box("ticket-title", Ui.Pic("ic_citation", "ticket-title-icon"), Ui.Text("Citations", "h ticket-title-name")).Frame("fr_card"), Ui.Box("ticket-plate-place", plate)));
-        Root.Add(Ui.Button("fr_round", "ticket-cross", () => Board.Close(), Ui.Pic("ic_close", "cross-pic")));
+        Root.Add(Cross("ticket-cross"));
     }
+
+    public override VisualElement First => order.Count > 0 ? order[0].Root : null;
+
+    /// <summary>Y is for the wipers.</summary>
+    public override bool Steer(Hands hands) { if (hands.Pad.Began(PadKey.Y)) Sweep(); return false; }
 
     public override void Refresh()
     {
@@ -61,13 +66,13 @@ public sealed class TicketSheet : Sheet
     /// <summary>Builds the car around the glass, for this size of screen, and puts the tickets on it.</summary>
     void Lay()
     {
-        float w = Board.Width, h = Board.Height; bool tall = Board.Tall, low = !tall && h < 620;
+        float w = Board.Width, h = Board.Height; bool tall = Board.Tall, low = Board.Low;
         float side = tall ? 13 : low ? 46 : 64, top = tall ? 84 : low ? 58 : 122, foot = tall ? 148 : low ? 54 : 114; var g = new Rect(side, top, w - side * 2, h - top - foot);
         car.Lay(w, h); car.Glass = g; car.Lean = tall ? 5 : low ? 16 : 62; car.Pillar = tall ? 20 : low ? 20 : 34; car.Roof = tall ? 18 : low ? 18 : 36; car.Detail = tall ? .62f : low ? .5f : 1;
 
         // As many tickets side by side as it takes to give them their own shape, about twice as wide as high.
         float gap = tall ? 4 : 5, room = g.width - car.Lean * 2 - (tall ? 8 : 20), from = (g.width - room) / 2, over = low ? 8 : 12; int Rows(int n) => Mathf.CeilToInt(slips.Length / (float)n); float High(int n) => tall ? 110 : low ? 96 : Mathf.Clamp((g.height - over) / Rows(n), 128, 152);
-        int across = tall ? 2 : 1; if (!tall) for (int n = 2; n * (low ? 186 : 262) <= room; n++) if (Off(n) < Off(across)) across = n; float Off(int n) => Mathf.Abs(room / n / High(n) - 2.05f);
+        int across = tall && room > 328 ? 2 : 1; if (!tall) for (int n = 2; n * (low ? 186 : 262) <= room; n++) if (Off(n) < Off(across)) across = n; float Off(int n) => Mathf.Abs(room / n / High(n) - 2.05f);
         int rows = Rows(across); float step = room / across, high = High(across); Root.EnableInClassList("ticket-big", high > 140);
         // When there are more than fit, the next row has to look out from below, or nobody knows that it is there.
         float seen = (g.height - over) / high, whole = Mathf.Floor(seen); if (seen < rows - .01f) high = (g.height - over) / (whole + Mathf.Clamp(seen - whole, .25f, .75f));

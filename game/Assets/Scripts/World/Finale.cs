@@ -111,7 +111,7 @@ public sealed class Finale
     {
         bool began = hands.KeyBegan, held = hands.KeyHeld;
         foreach (var f in hands.All) { if (f.Began && !f.OnUi) { began = true; if (f.Touch) Buzz.Play(Buzz.Kind.Tick); } if (f.Down && !f.OnUi) held = true; }
-        Holding = held;
+        Holding = held; if (hands.KeyBegan && hands.Grip == Grip.Pad) Buzz.Play(Buzz.Kind.Tick);
         if (began) { beat = -.32f; street.Game.Press(PressBy.Hand); }
         else if (held) { beat += dt; while (beat > 0) { beat -= 1 / 6f; street.Game.Press(PressBy.Hand); } }
     }

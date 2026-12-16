@@ -68,11 +68,18 @@ public static class Ui
         Tap(e, tap); return e;
     }
 
-    public static void Tap(VisualElement e, Action tap, string sound = "tab")
+    /// <summary>Does something when it is tapped, and when the ring is on it and the button of the controller is pressed.</summary>
+    public static Stop Tap(VisualElement e, Action tap, string sound = "tab")
     {
-        e.AddManipulator(new Clickable(() => { if (sound != null) Sound.Play(sound, .5f, Feel.Rnd(.97f, 1.04f), 0, .03f); tap?.Invoke(); }));
-        e.RegisterCallback<PointerEnterEvent>(ev => { if (ev.pointerType == UnityEngine.UIElements.PointerType.mouse) Sound.Play("hover", .16f, Feel.Rnd(.95f, 1.08f), 0, .04f); });
+        void Do() { if (sound != null) Sound.Play(sound, .5f, Feel.Rnd(.97f, 1.04f), 0, .03f); tap?.Invoke(); }
+        e.AddManipulator(new Clickable(Do)); var stop = new Stop { At = e, Tap = Do }; e.userData = stop;
+        e.RegisterCallback<PointerEnterEvent>(ev => { if (ev.pointerType == UnityEngine.UIElements.PointerType.mouse) Sound.Play("hover", .16f, Feel.Rnd(.95f, 1.08f), 0, .04f); }); return stop;
     }
+
+    /// <summary>The symbol of a controller's button, on the thing it belongs to. Only there while somebody uses a controller.</summary>
+    public static VisualElement Glyph(string name, string css) => Pic(name, "glyph").Css(css);
+    /// <summary>The same for a key, while somebody plays without a mouse.</summary>
+    public static VisualElement KeyGlyph(string name, string css) => Pic(name, "key-glyph").Css(css);
 
     /// <summary>How far a bar is filled, 0 to 1. The filling has round ends of its own: browsers cannot clip it with the round corners of the bar.</summary>
     public static void Fill(VisualElement fill, float part) { part = Mathf.Clamp01(part); fill.style.width = Length.Percent(part * 100); fill.Visible(part > .01f); }

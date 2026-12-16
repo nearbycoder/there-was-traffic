@@ -16,7 +16,7 @@ tools/build.sh web mac          # only these
 tools/package.sh                # packs the release files with checksums, into build/assets
 ```
 
-The platforms are `web`, `mac`, `windows`, `linux`, `android`, `ios` and `ios-simulator`. Each writes a log next to its result. If Unity is not where the Hub puts it, set `UNITY` to the editor's path. Unity allows one build per project folder at a time. To build several platforms at once, give each its own copy of `game` through `GAME_PROJECT`.
+The platforms are `web`, `mac`, `windows`, `linux`, `android`, `ios` and `ios-simulator`. Each writes a log next to its result. If Unity is not where the Hub puts it, set `UNITY` to the editor's path. The path of the project must not contain two hyphens in a row: this beta writes it into a comment of its project files and then cannot read them. Unity allows one build per project folder at a time. To build several platforms at once, give each its own copy of `game` through `GAME_PROJECT`.
 
 The web build is made as small as possible, and linking it takes ten to twenty minutes. `GAME_WEB_CODE=BuildTimes tools/build.sh web` is much quicker and good enough for trying things out.
 
@@ -41,13 +41,23 @@ dotnet run --project tools/sim -c Release
 
 This plays the whole game with simulated people and prints how long everything takes. [Pacing.md](Pacing.md) explains the numbers. The same folder runs the tests of the rules without Unity.
 
+All tests, also those of the controls and the settings, run in Unity:
+
+```sh
+Unity -batchmode -projectPath game -runTests -testPlatform EditMode -testResults results.xml
+```
+
 ## Redrawing the art
 
 ```sh
 python3 -m venv art/.venv && art/.venv/bin/pip install -r art/requirements.txt
 art/.venv/bin/python art/src/<name>.py      # draws one set into build/art/<name>
 art/.venv/bin/python art/pack.py            # packs all sets into game/Assets/Resources/Art
+art/.venv/bin/python art/app_icons.py       # writes the app icons, and what a phone shows while the game starts
 art/.venv/bin/python art/web_pictures.py    # writes the pictures for the website and the loading screen
+art/.venv/bin/python art/src/web.py         # draws what only the website has: piers, signs, tickets, the trail
+art/.venv/bin/python art/web_scene.py       # cuts the website's scenes: traffic, houses by the hour, frames
+art/.venv/bin/python art/web_media.py       # makes the smaller versions of its screenshots
 ```
 
 `art/audio/sfx.py` and `art/audio/music.py` write the sounds and the music.

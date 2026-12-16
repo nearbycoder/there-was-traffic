@@ -23,7 +23,7 @@ public sealed class TicketSlip
         Index = index; var d = Content.Citations[index]; bool much = d.For.Length > 44; string what = (much ? "<line-height=85%>" : "") + char.ToUpperInvariant(d.For[0]) + d.For[1..] + ".", print = much ? "ticket-slip-what ticket-slip-long" : "ticket-slip-what"; of = Way(game, d.Id).of; tilt = Ui.Box("ticket-tilt"); Root = Ui.Box("ticket-slip", tilt).Solid();
         copy = Ui.Box("ticket-copy", new LostCanvas("ticket-fill", Carbon), Ui.Text(d.Name, "h ticket-slip-name"), Ui.Box("ticket-slip-words", Ui.Text(what, print), bar = Ui.Box("ticket-bar", Ui.Box("ticket-bar-well", fill = Ui.Box("ticket-bar-fill")), count = Ui.Text("", "h ticket-bar-count"))));
         ticket = Ui.Box("ticket-real", Ui.Box("ticket-under"), Ui.Pic("citation", "ticket-paper"), Ui.Text(d.Name, "h ticket-slip-name"), Ui.Box("ticket-slip-words", Ui.Text(what, print)), Stamp = Ui.Box("ticket-stamp", Ui.Text("+" + Num.Percent(Balance.CitationWorth), "h ticket-stamp-text")), flag = Ui.Pic("fr_flag", "ticket-flag"));
-        tilt.Add(body = Ui.Box("ticket-body", copy, ticket)); bar.Visible(of > 0); ticket.Visible(false); flag.Visible(false); Ui.Tap(Root, () => tap(this), null);
+        tilt.Add(body = Ui.Box("ticket-body", copy, ticket)); bar.Visible(of > 0); ticket.Visible(false); flag.Visible(false); Ui.Tap(Root, () => tap(this), null).Sign = null;
     }
 
     /// <summary>What there is and what it takes. These numbers are the ones in Game.CheckCitations.</summary>

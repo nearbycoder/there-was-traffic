@@ -228,6 +228,24 @@ public sealed class Rides
         return best;
     }
 
+    /// <summary>The vehicle nearest to a point, of those that can be seen well. The one that has been the nearest until now stays it a little longer.</summary>
+    public Ride Nearest(Game game, Vector2 p, View view, Ride now)
+    {
+        Ride best = null; float least = float.MaxValue;
+        for (int q = 0; q < 12; q++)
+        {
+            if (town.Open[q / 2] < .5f) continue; var queue = game.Queue((Lane)(q / 2), (Side)(q % 2));
+            for (int i = 0; i < queue.Count; i++)
+            {
+                if (queue[i].View is not Ride r) continue;
+                float x = r.X + r.Dir * (r.Art.MaxX + r.Art.MinX) / 2; if (r.Now != Ride.Doing.Queueing || x < view.FreeLeft + .3f || x > view.FreeRight - .3f) continue;
+                float dx = Mathf.Abs(p.x - x), dy = Mathf.Abs(p.y - r.Y - r.Art.Height * .5f), ox = Mathf.Max(0, dx - r.Art.Length * .3f), oy = Mathf.Max(0, dy - r.Art.Height * .25f);
+                float d = ox * ox + oy * oy * 1.3f + (dx * dx + dy * dy) * .06f; if (r == now) d = d * .62f - .04f; if (d < least) { least = d; best = r; }
+            }
+        }
+        return best;
+    }
+
     public static Vector2 CargoPoint(Ride r) { var a = r.Art.At("cargo", -.4f, .9f); return new Vector2(r.X + r.Dir * a.X, r.Y + r.Hop + a.Y); }
 
     // ---- drawing -----------------------------------------------------------------------------

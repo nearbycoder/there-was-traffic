@@ -72,10 +72,17 @@ sealed class ShellStage : VisualElement
     public Vector2 On(ShellNode n) => Room.center + (n.Spot - Eye) * zoom.X;
     public Vector2 Centre => Room.center - Eye * zoom.X;
 
+    /// <summary>Where a node is on the panel, for the ring that goes from one to the next.</summary>
+    public Rect Place(ShellNode n) { var p = On(n); float r = n.Shown ? n.Radius : 0; return this.LocalToWorld(new Rect(p.x - r, p.y - r, r * 2, r * 2)); }
+    /// <summary>The camera goes along when somebody walks from node to node.</summary>
+    public void Follow() { if (Chosen != null) aim = Keep(Chosen.Spot, wantZoom); }
+    /// <summary>The right stick: closer or farther, around the chosen node.</summary>
+    public void Lean(float by) { Closer(Mathf.Exp(by), Chosen != null ? On(Chosen) : Room.center); Follow(); }
+
     /// <summary>The mouse wheel: closer or farther, around the point under the mouse.</summary>
     void Closer(float factor, Vector2 at)
     {
-        float next = Mathf.Clamp(wantZoom * factor, Farthest, Mathf.Max(Farthest * 1.7f, 150)); if (next <= Farthest * 1.01f) { Frame(false); return; }
+        float next = Mathf.Clamp(wantZoom * factor, Farthest, Mathf.Max(Farthest * 1.7f, 150)); if (factor < 1 && next <= Farthest * 1.01f) { Frame(false); return; }
         Free = true; wantZoom = next; aim = Keep(Under(at) - (at - Room.center) / next, next);
     }
 

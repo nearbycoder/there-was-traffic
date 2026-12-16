@@ -8,9 +8,10 @@ Makes the app icons of every platform from build/art/app_icon (drawn by art/src/
                     icon_round.png   circle, for old Android launchers
                     icon_back/_front.png   the two layers of an Android adaptive icon; a launcher shows the middle two thirds and lets them slide
                     icon_mono.png    Otto in one colour, for Android's themed icons
+                    launch.png       Otto alone, for the moment in which a phone starts the game
   web/icons/                         the same for the web page
 """
-import os
+import json, os
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); FROM = os.path.join(ROOT, "build", "art", "app_icon"); TO = os.path.join(ROOT, "game", "Assets", "Icons"); WEB = os.path.join(ROOT, "web", "icons")
@@ -50,8 +51,15 @@ def plain(im):
     k = N * .50 / max(o.size); o = o.resize((round(o.width * k), round(o.height * k)), Image.LANCZOS); c = Image.new("RGBA", (N, N), (255, 255, 255, 0)); c.alpha_composite(o, ((N - o.width) // 2, (N - o.height) // 2)); return c
 
 
+def figure(name, k=200):
+    """Somebody from build/art with all parts in place. k: pixels per unit there."""
+    at = os.path.join(os.path.dirname(FROM), name); c = Image.new("RGBA", (N, N))
+    for p in sorted(json.load(open(os.path.join(at, "meta.json")))["parts"], key=lambda q: q["z"]): c.alpha_composite(Image.open(os.path.join(at, p["name"] + ".png")).convert("RGBA"), (round(N / 2 + (p["at"][0] + p["left"]) * k), round(N * .7 - (p["at"][1] + p["top"]) * k)))
+    o = c.crop(c.getbbox()); c = Image.new("RGBA", (N, N)); c.alpha_composite(o, ((N - o.width) // 2, (N - o.height) // 2)); return c
+
+
 def main():
-    os.makedirs(TO, exist_ok=True); os.makedirs(WEB, exist_ok=True)
+    os.makedirs(TO, exist_ok=True); os.makedirs(WEB, exist_ok=True); figure("otto").save(os.path.join(TO, "launch.png"), optimize=True)
     back, button, otto = layer("back"), layer("button"), layer("otto"); whole = stack(back, button, otto)
     whole.convert("RGB").save(os.path.join(TO, "icon.png")); rounded(whole, 824, 186).save(os.path.join(TO, "icon_mac.png"))
     disc = whole.copy(); disc.putalpha(mask(lambda d, k: d.ellipse((8 * k, 8 * k, (N - 8) * k, (N - 8) * k), fill=255))); disc.save(os.path.join(TO, "icon_round.png"))

@@ -56,8 +56,12 @@ public static partial class Content
         ["after"] = Talk(R("My place is just across the street")),
     };
 
-    /// <summary>The first minute, one line per step. See Game.Lesson.</summary>
+    /// <summary>The first minute, one line per step: for mouse and fingers, for the controller, and for the keyboard alone. See Game.Lesson.</summary>
     public static readonly string[] Lessons = { "PRESS", "AGAIN", "GOOD. MORE.", "TAP THE BIKE", "PICK IT UP", "NOW SPEND IT" };
+    public static readonly string[] PadLessons = { "PRESS A", "AGAIN", "GOOD. MORE.", "OPEN IT WITH X", "PICK IT UP", "SPEND IT WITH Y" };
+    public static readonly string[] KeyLessons = { "PRESS SPACE", "AGAIN", "GOOD. MORE.", "OPEN IT WITH TAB", "PICK IT UP", "SPEND IT WITH 1" };
+    /// <summary>For somebody who presses again and again: with a finger or the mouse, with a controller, with the keyboard.</summary>
+    public static readonly string[] HoldLines = { "OR HOLD IT", "OR HOLD A", "OR HOLD SPACE" };
 
     public static readonly string[] IdleLines =
     {

@@ -129,11 +129,13 @@ public sealed class Ink
         for (; x < Right; x += w) Draw(t, Pose.At(x, y, scale, scale * stretch), tint, fx);
     }
 
+    /// <summary>How wide a text is in the inked digits, at size 1.</summary>
+    public static float Wide(ReadOnlySpan<char> text) { float w = 0; foreach (char c in text) w += Atlas.Letter(c)?.Advance ?? .3f; return w; }
+
     /// <summary>Writes a short number or word with the inked digits. Returns its width.</summary>
     public float Write(ReadOnlySpan<char> text, float x, float y, float size, Color32 color, float align = .5f, float turn = 0, Fx fx = Fx.Lit)
     {
-        float w = 0;
-        foreach (char c in text) { var g = Atlas.Letter(c); w += g != null ? g.Advance : .3f; }
+        float w = Wide(text);
         var p = Pose.At(x, y, size).Turn(turn).Move(-w * align, 0);
         foreach (char c in text) { var g = Atlas.Letter(c); if (g == null) { p = p.Move(.3f, 0); continue; } Draw(g, p, color, fx); p = p.Move(g.Advance, 0); }
         return w * size;

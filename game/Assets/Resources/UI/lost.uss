@@ -46,6 +46,7 @@
 .lost-claimed .lost-shadow, .lost-claimed .lost-floor { opacity: 0.4; }
 .lost-claimed .lost-depth { opacity: 0.45; }
 .lost-chosen .lost-ring { display: flex; }
+.steers .lost-chosen .lost-ring { display: none; }
 
 /* ---- how many ----------------------------------------------------------------------------------- */
 
@@ -117,7 +118,11 @@
 .lost-bubble.lost-in { scale: 1; }
 .lost-bubble-text { font-size: 16px; -unity-text-align: middle-center; }
 /* A small window: the tag hangs lower than he would like to talk. */
-.lost-short .lost-bubble { bottom: 206px; height: 86px; padding: 5px 14px 17px 25px; } .lost-mute .lost-bubble { display: none; }
+.lost-short .lost-bubble { bottom: 206px; height: 86px; padding: 5px 14px 17px 25px; } .lost-mute .lost-bubble { display: none; } .lost-brief .lost-clerk { width: 112px; height: 142px; bottom: 62px; }
+/* An even lower one: less of the counter, so that the pigeonholes stay high enough. */
+.lost-brief .lost-desk { height: 272px; } .lost-brief .lost-bell { bottom: 54px; } .lost-brief .lost-found { bottom: 10px; height: 38px; } .lost-brief .lost-offer { bottom: 5px; } .lost-brief .lost-all { height: 56px; -unity-slice-scale: 0.76px; } .lost-brief .lost-all-name { font-size: 22px; } .lost-brief .lost-ask { font-size: 36px; top: 14%; }
+/* Narrow bays: what is paid there needs its place beside the name of the lane. */
+.lost-slim .lost-plate { left: 62px; padding: 0 9px 1px 9px; } .lost-slim .lost-plate-name { font-size: 15px; } .lost-slim .lost-rule { right: 7px; } .lost-slim .lost-rule-text { font-size: 12px; } .lost-slim .lost-rule-glass { width: 15px; height: 17px; margin-left: 3px; }
 .lost-bell { position: absolute; right: 64px; bottom: 90px; width: 84px; height: 56px; transform-origin: 50% 100%; translate: 0 70px; transition-property: translate; transition-duration: 420ms; transition-delay: 120ms; transition-timing-function: ease-out-back; }
 .sheet.in .lost-bell { translate: 0 0; }
 .lost-desk { position: absolute; left: -200px; right: -200px; bottom: -200px; height: 308px; translate: 0 70px; transition-property: translate; transition-duration: 300ms; transition-timing-function: ease-out-back; }
@@ -125,7 +130,7 @@
 .lost-found { position: absolute; left: 60px; bottom: 24px; height: 42px; padding: 0 20px 2px 20px; justify-content: center; border-width: 3px; border-bottom-width: 5px; border-color: var(--ink); border-radius: 8px; background-color: #dba54d; translate: 0 70px; transition-property: translate; transition-duration: 360ms; transition-timing-function: ease-out-back; }
 .sheet.in .lost-found { translate: 0 0; }
 .lost-found-text { font-size: 20px; white-space: nowrap; }
-.lost-offer { position: absolute; left: 50%; bottom: 8px; translate: -50% 150%; transition-property: translate; transition-duration: 300ms; transition-timing-function: ease-in-out; }
+.lost-offer { position: absolute; left: 50%; bottom: 8px; translate: -50% 220%; transition-property: translate; transition-duration: 300ms; transition-timing-function: ease-in-out; }
 .lost-offer.lost-in { translate: -50% 0; transition-timing-function: ease-out-back; }
 .lost-all { height: 66px; flex-direction: row; align-items: center; justify-content: center; padding: 0 26px 8px 26px; -unity-slice-scale: 0.9px; }
 .lost-all-name { font-size: 25px; white-space: nowrap; }
@@ -224,6 +229,9 @@
 .tall .lost-tight .lost-offer { bottom: 120px; }
 .tall .lost-tight .lost-all { height: 48px; -unity-slice-scale: 0.65px; }
 
+/* The narrowest ones: the bar of the tag leaves room for "128 in all". */
+.tall.snug .lost-tag-sign { width: 22px; height: 22px; margin-right: 4px; } .tall.snug .lost-tag-ever { font-size: 11px; } .tall.snug .lost-tag-bar { width: 74px; } .tall.snug .lost-tag-ready .lost-tag-where { display: none; } .tall.snug .lost-tag-ready .lost-tag-bar { width: 108px; }
+
 /* A narrow one: the sign leaves room for a big number in the counter. */
 .tall .lost-narrow .lost-title-card { -unity-slice-scale: 0.58px; height: 50px; padding: 0 14px 5px 11px; }
 .tall .lost-narrow .lost-title-icon { width: 30px; height: 30px; margin-right: 5px; }
@@ -267,7 +275,7 @@
 .low .lost-tag-foot { margin-top: 3px; flex-wrap: wrap; justify-content: center; }
 .low .lost-tag-sign { width: 22px; height: 22px; margin-right: 4px; }
 .low .lost-tag-where { flex-grow: 0; flex-basis: auto; }
-.low .lost-tag-lane { display: none; }
+.low .lost-tag-lane, .tall.snug .lost-tag-lane { display: none; } .low .lost-mini .lost-clerk { display: none; }
 .low .lost-tag-ever { font-size: 11px; }
 .low .lost-tag-bar { width: 112px; height: 19px; margin-top: 3px; }
 .low .lost-tag-count { font-size: 12px; }
@@ -279,7 +287,7 @@
 .low .lost-bubble { display: none; }
 .low .lost-found { left: auto; right: 62px; top: 8px; bottom: auto; height: 28px; padding: 0 11px 1px 11px; border-width: 2.2px; border-bottom-width: 3.4px; }
 .low .lost-found-text { font-size: 14px; }
-.low .lost-offer { left: auto; right: 6px; bottom: 4px; translate: 0 130%; }
+.low .lost-offer { left: auto; right: 6px; bottom: 4px; translate: 0 260%; }
 .low .lost-offer.lost-in { translate: 0 0; }
 .low .lost-all { width: 156px; height: 46px; padding: 0 6px 6px 6px; -unity-slice-scale: 0.62px; }
 .low .lost-all-name { font-size: 16px; }

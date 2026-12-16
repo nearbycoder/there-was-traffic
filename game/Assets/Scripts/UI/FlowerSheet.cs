@@ -34,7 +34,7 @@ public sealed class FlowerSheet : Sheet
     {
         Root.styleSheets.Add(Resources.Load<StyleSheet>("UI/flowers"));
         var veil = Ui.Box("fl-veil").Solid(); veil.RegisterCallback<ClickEvent>(e => Leave());
-        Root.With(veil, cart = Ui.Box("fl-cart"), cross = Ui.Button("fr_round", "fl-cross", Leave, Ui.Pic("ic_close", "fl-cross-pic"))); Scenery(); Controls(); cart.Add(stage);
+        Root.With(veil, cart = Ui.Box("fl-cart"), cross = Cross("fl-cross", "fl-cross-pic", Leave)); Scenery(); Controls(); cart.Add(stage);
         stage.Glitter = Board.Glitter; stage.Goal = bunch.Place; stage.Decided += Judged; stage.Arrived += Planted; Board.Resized += Lay; Lay();
     }
 
@@ -63,7 +63,7 @@ public sealed class FlowerSheet : Sheet
         cart.Add(bubble = Ui.Box("fl-bubble", tail = new FlowerCanvas(null, (p, w, h, k) => FlowerStall.Bubble(p, w, h, k, mouth - bubble.layout.position)), says = Ui.Text("", "fl-says")));
         for (int i = 0; i < 3; i++)
         {
-            cart.Add(pots[i].Hit = Ui.Box("fl-hit", pots[i].Pick = Ui.Box("fl-pick", Ui.Text("This one", "h btn-text")).Frame("fr_yellow")).Solid()); Listen(pots[i].Hit, i);
+            cart.Add(pots[i].Hit = Ui.Box("fl-hit", pots[i].Pick = Ui.Box("fl-pick", Ui.Text("This one", "h btn-text"), Ui.Glyph("pad_a", "glyph-go")).Frame("fr_yellow")).Solid()); Listen(pots[i].Hit, i);
         }
         cart.Add(lack = Ui.Box("fl-lack", lackFill = Ui.Box("fl-lack-fill"), lackWords = Ui.Text("", "fl-lack-words")));
         cart.Add(go = Ui.Button("fr_yellow", "fl-go", Visit, Ui.Text("Have a look", "h fl-go-words"), goIcon = Ui.Pic("ic_lettuce", "fl-go-icon"), goPrice = Ui.Text("", "h fl-go-number")));
@@ -80,7 +80,7 @@ public sealed class FlowerSheet : Sheet
     /// </summary>
     void Lay()
     {
-        float w = Board.Width, h = Board.Height; bool tall = Board.Tall, low = !tall && h < 620;
+        float w = Board.Width, h = Board.Height; bool tall = Board.Tall, low = Board.Low;
         zoom = tall ? Mathf.Min(w / 430, h / 790) : low ? Mathf.Min(h / 430, w / 800) : Mathf.Min(h / 900, w / 1480); w /= zoom; h /= zoom; bool squat = tall && h < 918;
         cart.style.width = w; cart.style.height = h; cart.style.scale = new Scale(new Vector2(zoom, zoom)); stage.Zoom = zoom;
 
@@ -115,7 +115,7 @@ public sealed class FlowerSheet : Sheet
             person = new(left + wide * .015f, board - 160, 176, 169); talk = new(left + 12, board - 170, 216); if (wide > 900) rule = new(left + 26, board + 20, 142, 90);
             call = new(middle - 100, board + 33, 250, 56); money = new(call.x - 12, board + 38, 44); float half = Mathf.Min(wide * .152f, 146);
             mid = left + wide * .832f; one = 47; plate = new(mid - half, cardY, half * 2, cardH); line = (plate.width - 30) / 5.6f;
-            cone = new(mid - 39, board - 90, 78, 96); heads = new(mid - half * .74f, eaves + 46, half * 1.48f, 106);
+            cone = new(mid - 39, board - 90, 78, 96); heads = new(mid - half * .74f, Mathf.Max(eaves + 46, cone.y - 163), half * 1.48f, 106);
             stage.Lay(new(w * .5f, h * .46f), 108, new(w * .5f + 246, h * .42f), 0, 38, new(w * .5f - 130, 6, 260, 104), new(w * .63f, h * .5f - 108, 290, 220), new(person.center.x, person.y + 20, 230));
         }
         else
@@ -202,7 +202,7 @@ public sealed class FlowerSheet : Sheet
             bed.Plants.Add(p.Plant = new FlowerPlant(p.Offer.Flower, p.Offer.Petals) { Size = size, Alpha = 0, Bucket = Room(f.Id) }); p.Name.Say(f.Name); p.Perk.Say(Even(f.Perk, letters));
             p.Have.Say(have == 2 ? "His is in full bloom" : "He has one"); p.Have.Visible(have > 0); p.Flag.EnableInClassList("in", have == 0);
         }
-        Say(Any(choose)); Price();
+        Say(Any(choose)); Price(); Board.App.Hands.Open();
     }
 
     void Listen(VisualElement hit, int i)
@@ -211,7 +211,13 @@ public sealed class FlowerSheet : Sheet
         hit.RegisterCallback<PointerLeaveEvent>(e => { if (e.pointerType == Pointer.mouse) Choose(-1); });
         hit.RegisterCallback<PointerDownEvent>(e => { if (pots[i].Plant != null) pots[i].Plant.Tall.V -= 2.4f; });
         hit.RegisterCallback<ClickEvent>(e => Tap(i, e.pointerType == Pointer.mouse));
+        hit.userData = new Stop { At = hit, Bare = true, Tap = () => Pick(i), Look = on => Choose(on ? i : -1) };
     }
+
+    public override VisualElement First => choosing ? pots[1].Hit : go;
+
+    /// <summary>While a flower is being plucked, the button does what a finger does. The ring has nowhere to go then.</summary>
+    public override bool Steer(Hands hands) { if (stage.On) stage.Steer(hands.Ok, hands.OkHeld); return stage.On; }
 
     /// <summary>A mouse has chosen by hovering. A finger chooses with the first tap and picks with the second.</summary>
     public void Tap(int i, bool mouse) { if (mouse || chosen == i) Pick(i); else Choose(i); }
@@ -227,7 +233,7 @@ public sealed class FlowerSheet : Sheet
     /// <summary>The choice counts at once. What follows is only theatre, so nothing is lost if the game is closed.</summary>
     public void Pick(int i)
     {
-        var picked = pots[i].Plant; if (!choosing || time < .45f || picked == null) return; int before = Game.Flower(picked.Flower); var result = Game.PickFlower(i); if (result.Flower < 0) return;
+        var picked = pots[i].Plant; if (!choosing || time < .9f || picked == null) return; int before = Game.Flower(picked.Flower); var result = Game.PickFlower(i); if (result.Flower < 0) return;
         Board.App.Write(); choosing = false; chosen = -1; repeated = !result.New && !result.Better; stage.Begin(picked, result, before); bed.Plants.Remove(picked); pots[i].Plant = null; foreach (var p in pots) Clear(p);
         Ui.Pop(pots[i].Bucket, 1.1f, 0, 2); Sound.Play("pick_" + (1 + Feel.Rnd(4)), .7f); Say(Any(pluck)); bunch.Forget(); Price();
     }

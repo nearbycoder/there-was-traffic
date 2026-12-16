@@ -4,12 +4,12 @@ using UnityEngine.UIElements;
 
 namespace Traffic;
 
-/// <summary>A hand that shows a newcomer what to do next when nothing has happened for a moment.</summary>
+/// <summary>A hand that shows a newcomer what to do next when nothing has happened for a moment. With a controller it is the button to press, or the stick to move.</summary>
 public sealed class Guide
 {
     const float Wait = 2.8f;
     readonly Board board; public readonly VisualElement Root;
-    float since, shown, beat; double done; int lesson = -2; Vector2 at; bool placed;
+    float since, shown, beat; double done; int lesson = -2; Vector2 at; bool placed; string picture = "ic_hand";
 
     public Guide(Board board) { this.board = board; Root = Ui.Pic("ic_hand", "guide"); Root.Visible(false); }
 
@@ -21,16 +21,28 @@ public sealed class Guide
         if (now != lesson || did != done) { if (now != lesson) placed = false; lesson = now; done = did; since = now == 0 ? 1.2f : 0; }
         since += dt; var goal = since > Wait && lesson >= 0 && board.Open == null && !board.Street.Show.Blocking ? Target() : null;
         shown = Mathf.MoveTowards(shown, goal.HasValue ? 1 : 0, dt * (goal.HasValue ? 4 : 8)); Root.Visible(shown > 0); if (shown <= 0) { placed = false; return; }
-        if (goal.HasValue) { at = placed ? Vector2.Lerp(goal.Value, at, Mathf.Exp(-10 * dt)) : goal.Value; placed = true; }
+        if (goal.HasValue) { at = placed ? Vector2.Lerp(goal.Value, at, Mathf.Exp(-10 * dt)) : goal.Value; placed = true; var (want, _) = Symbol; if (want != picture) Ui.Show(Root, picture = want); }
+        if (picture != "ic_hand") { Symbolic(dt); return; }
         // It taps twice, then waits a little.
         beat += dt; float t = Mathf.Repeat(beat, 1.5f), tap = t < .70f ? MathF.Abs(MathF.Sin(t / .35f * Mathf.PI)) : 0, size = (board.Tall ? 66 : 76) * (1 - .10f * tap), far = 15 * (1 - tap);
         Root.style.width = size; Root.style.height = size * 1.168f; Root.style.opacity = shown; Root.style.left = at.x - size * .46f + far * .5f; Root.style.top = at.y - size * .40f + far;
     }
 
+    /// <summary>The picture for this lesson, and whether it is something to push around instead of something to press.</summary>
+    (string Picture, bool Moves) Symbol => (board.App.Hands.Grip, lesson) switch { (Grip.Pad, <= 2) => ("pad_a", false), (Grip.Pad, _) => ("pad_ls", true), (Grip.Keys, 4) => ("key_arrows", true), _ => ("ic_hand", false) };
+
+    /// <summary>A button bounces as if it were being pressed. A stick rocks to and fro.</summary>
+    void Symbolic(float dt)
+    {
+        beat += dt; bool moves = Symbol.Moves; float t = Mathf.Repeat(beat, 1.5f), tap = !moves && t < .70f ? MathF.Abs(MathF.Sin(t / .35f * Mathf.PI)) : 0, size = (board.Tall ? 58 : 66) * (1 - .14f * tap), sway = moves ? MathF.Sin(beat * 3.1f) * 9 : 0;
+        Root.style.width = Root.style.height = size; Root.style.opacity = shown; Root.style.left = at.x + size * .42f + sway; Root.style.top = at.y - size * 1.1f + 8 * tap;
+    }
+
     /// <summary>What the lesson is about, as a point on the screen.</summary>
     Vector2? Target()
     {
-        var street = board.Street;
+        // The glove shows by itself what opens a vehicle, and the ring what can be bought.
+        var street = board.Street; var grip = board.App.Hands.Grip; if (grip == Grip.Pad && lesson is 3 or > 4 || grip == Grip.Keys && lesson is 3 or > 4) return null;
         switch (lesson)
         {
             case 0: case 1: case 2: return board.ToPanel(street.Button.Dome);

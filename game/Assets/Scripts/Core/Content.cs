@@ -185,7 +185,7 @@ public static partial class Content
     public static readonly NodeDef[] Nodes =
     {
         new NodeDef("whorl1", "First Whorl", "All cargo is worth more", "More shell. More everything.", new string[0]),
-        new NodeDef("look", "Look Both Ways", "Vehicles open when you hover or drag over them", "Then look again. It startles them.", new[] { "whorl1" }),
+        new NodeDef("look", "Look Both Ways", "Vehicles open when you pass over them", "Then look again. It startles them.", new[] { "whorl1" }),
         new NodeDef("pigeon1", "Pigeon", "A pigeon pecks the button", "Fully qualified. Ask to see the hat.", new[] { "whorl1" }),
         new NodeDef("lucky", "Good Manners", "A press may count twice", "You pressed. It said thank you and pressed back.", new[] { "whorl1" }),
         new NodeDef("tail", "Tailgaters", "An opened vehicle may bring another one", "The one behind took a great interest in the one in front.", new[] { "whorl1" }),

@@ -30,7 +30,8 @@ public sealed class Ticker
     string Lesson()
     {
         int i = Game.Lesson; if (i == 3 && Game.Waiting == 0 || i == 4 && Game.Loose.Count == 0) i = 1;   // after a reload the road is empty again
-        return i < 0 ? null : Content.Lessons[i];
+        if (i == 2 && Game.S.Presses >= 10 && !street.Holding) return Content.HoldLines[street.Grip switch { Grip.Pad => 1, Grip.Keys => 2, _ => 0 }];
+        return i < 0 ? null : (street.Grip switch { Grip.Pad => Content.PadLessons, Grip.Keys => Content.KeyLessons, _ => Content.Lessons })[i];
     }
 
     public void Step(float dt)

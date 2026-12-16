@@ -23,13 +23,34 @@ function failed(reason) {
   message.textContent = typeof reason === 'string' && reason.length < 180 ? reason : 'The game got stuck in traffic. Check the connection and try again.'
 }
 
-// The game draws under notches and rounded corners, but keeps its buttons away from them.
+// The game draws under notches and rounded corners, but keeps its buttons away from them. They need the same size in inches on every screen,
+// so it also has to know how many of its points make one.
 function insets() {
   if (!game) return
   const s = getComputedStyle($('probe')), k = sharp()
   game.Module.devicePixelRatio = k
-  game.SendMessage('App', 'Insets', [s.paddingLeft, s.paddingTop, s.paddingRight, s.paddingBottom].map(v => Math.round((parseFloat(v) || 0) * k)).join(' '))
+  game.SendMessage('App', 'Insets', [s.paddingLeft, s.paddingTop, s.paddingRight, s.paddingBottom].map(v => Math.round((parseFloat(v) || 0) * k)).concat(Math.round(96 * k)).join(' '))
 }
+
+// A browser may say no to full screen. The game notices that by itself, but Unity would make an error message of it.
+const fill = Element.prototype.requestFullscreen
+if (fill) Element.prototype.requestFullscreen = function (how) { const answer = fill.call(this, how); return answer?.catch ? answer.catch(() => {}) : answer }
+
+// Full screen, browsers take the Esc key for themselves. Those that can do without it give it to the game, which opens its settings with it.
+// Held down it still ends full screen.
+document.addEventListener('fullscreenchange', () => {
+  const keys = navigator.keyboard
+  if (document.fullscreenElement) keys?.lock?.(['Escape'])?.catch?.(() => {}); else keys?.unlock?.()
+})
+
+// Browsers stay silent until somebody does something. Unity asks for the sound when a finger or a mouse button goes down. Safari on phones
+// wants to see the finger go up again, a key should do, too, and after a phone call it has to be asked once more.
+let sound = null
+const Speaker = window.AudioContext || window.webkitAudioContext
+if (Speaker) window.AudioContext = class extends Speaker { constructor(...how) { super(...how); sound = this } }
+for (const kind of ['pointerup', 'touchend', 'click', 'keydown']) addEventListener(kind, () => {
+  if (sound && sound.state !== 'running' && sound.state !== 'closed') sound.resume().catch(() => {})
+}, { capture: true, passive: true })
 
 const save = () => { if (game) game.SendMessage('App', 'Write') }
 

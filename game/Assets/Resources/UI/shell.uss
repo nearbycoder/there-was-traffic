@@ -38,6 +38,10 @@
 .low .sh-purse-name { font-size: 11px; margin-top: -7px; }
 .tall .sh-small .sh-purse-name { font-size: 12px; margin-top: -8px; }
 
+/* The gear has its usual corner. Where that is taken, it stands beside the purse. */
+.sh-purse > .sh-gear.gear { left: 100%; right: auto; top: 50%; margin: -26px 0 0 9px; }
+.low .sh-purse > .sh-gear.gear { margin: -22px 0 0 8px; }
+
 /* ---- Otto and what he came for ---------------------------------------------------------------- */
 
 .sh-otto { position: absolute; left: 20px; bottom: 16px; }
@@ -46,9 +50,9 @@
 .tall .sh-otto { left: auto; right: 4px; top: 4px; bottom: auto; }
 .tall .sh-told { left: 18px; right: 166px; top: 78px; width: auto; font-size: 14px; -unity-text-align: upper-left; }
 .low .sh-otto { left: 10px; bottom: 5px; }
-.low .sh-told { font-size: 12px; }
+.low .sh-told { font-size: 12px; } .sh-slim .sh-told { font-size: 14px; }
 .tall .sh-small .sh-told { left: 10px; top: 68px; right: auto; }
-.tall .sh-broad .sh-told { left: 25%; top: 8px; right: 25%; height: 58px; -unity-text-align: middle-center; }
+.tall .sh-broad .sh-told { left: 234px; top: 8px; right: 25%; height: 58px; -unity-text-align: middle-center; }
 .sh-told.brief { background-color: rgba(43, 26, 63, 0.92); border-radius: 12px; padding: 3px 9px 4px 9px; }
 
 /* ---- the card -------------------------------------------------------------------------------- */

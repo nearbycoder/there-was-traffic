@@ -34,6 +34,22 @@ public sealed class Toasts
     /// <summary>A road sign with news, at the top.</summary>
     public void Sign(string icon, string name, string line, string frame = "fr_sign", float stay = 3) => signLine.Enqueue(() => Banner(icon, name, line, frame, stay));
 
+    /// <summary>The controller has been unplugged, or its battery is empty. It may be back by the time there is room for the news.</summary>
+    public void Gone() => signLine.Enqueue(() => { if (!board.App.Hands.Pad.Here) Banner("ic_pad", "Controller", "It is gone. Everything else still works.", "fr_blue", 3); });
+
+    /// <summary>What the buttons of the controller do, for the first few times somebody picks one up.</summary>
+    public void Explain()
+    {
+        var set = board.App.Settings; if (set.Told >= 3) return; set.Told++;
+        signLine.Enqueue(() =>
+        {
+            signBusy = 8.2f; var pairs = Ui.Box("pairs", Ui.Box("pair-row", Pair("press, hold", "pad_a"), Pair("reach", "pad_ls"), Pair("open", "pad_x")), Ui.Box("pair-row", Pair("choose", "pad_lb", "pad_rb"), Pair("buy", "pad_y"), Pair("settings", "pad_menu")));
+            var card = Ui.Box("banner-card banner-pad", Ui.Pic("ic_pad", "banner-icon"), Ui.Box("banner-text", Ui.Text("Controller", "h banner-name"), pairs, !Sound.Allowed && (set.MusicOn || set.SoundOn) ? Ui.Text("Browsers stay silent until somebody clicks. Once is enough.", "banner-line") : null)).Frame("fr_blue");
+            Enter(Ui.Box("banner", Ui.Box("chain chain-a"), Ui.Box("chain chain-b"), card), signs, 8);
+        });
+        static VisualElement Pair(string what, params string[] buttons) { var e = Ui.Box("pair"); foreach (var b in buttons) e.Add(Ui.Pic(b, "pair-sign")); e.Add(Ui.Text(what, "pair-what")); return e; }
+    }
+
     /// <summary>Takes everything away, for story scenes.</summary>
     public void Clear() { tagLine.Clear(); signLine.Clear(); talk.Clear(); tags.Clear(); signs.Clear(); phone.Clear(); isTyping = false; typing = null; tagBusy = signBusy = talkBusy = 0; }
 
@@ -106,6 +122,7 @@ public sealed class Toasts
         bool talking = board.Tall && (isTyping || phone.childCount > 0), signing = board.Tall && signBusy > 0;
         if (calm && signBusy <= 0 && signLine.Count > 0 && !talking) signLine.Dequeue()();
         if (calm && !signing || isTyping) Talk(dt);
-        var c = board.Shop.Cover; Root.style.right = c.z;
+        // With big letters there is not much street left, and then the signs move over a little and leave the counters free.
+        var c = board.Shop.Cover; Root.style.right = c.z; float free = board.Width - c.z; signs.style.left = board.Tall || board.Low ? StyleKeyword.Null : Mathf.Clamp(860 - free, 0, Mathf.Max(0, free - 472));
     }
 }

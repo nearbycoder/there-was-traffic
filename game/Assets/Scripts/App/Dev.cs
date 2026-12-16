@@ -55,6 +55,7 @@ public sealed partial class Dev : MonoBehaviour
             case "lettuce": s.Lettuce = N(1); break;
             case "patience": s.Patience = (int)N(1); break;
             case "close": A.Board.Close(); break;
+            case "thumbs": Thumbs(order[7..]); break;
             case "report": Debug.Log($"[report] {{\"presses\":{s.Presses},\"opened\":{s.Opened},\"collected\":{s.Collected},\"lettuce\":{s.Lettuce.ToString("R", System.Globalization.CultureInfo.InvariantCulture)},\"bought\":{s.Purchases},\"run\":{s.Run},\"patience\":{s.Patience},\"waiting\":{A.Game.Waiting},\"loose\":{A.Game.Loose.Count},\"signal\":{A.Game.Signal},\"lanes\":{A.Street.LanesOpen},\"sheet\":\"{A.Board.Open?.GetType().Name}\"}}"); break;
             case "show": A.Board.Show(w[1] switch { "shell" => new ShellSheet(), "lost" => new LostSheet(), "flowers" => new FlowerSheet(), "citations" => new TicketSheet(), "back" => new BackSheet(), _ => new SettingsSheet() }); break;
         }

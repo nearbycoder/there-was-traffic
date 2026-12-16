@@ -131,6 +131,8 @@ public sealed class Life
         else { truckOut = Mathf.Max(0, truckOut) + dt; truckX += (3 + truckOut * 16) * dt; if (truckX > view.Right + 3) truckHere = false; }
     }
 
+    /// <summary>It is driving past, and has not been caught yet.</summary>
+    public bool TruckPasses => truckHere && truckOut < 0;
     public bool HitTruck(Vector2 p, float slack) => truckHere && truckOut < 0 && Mathf.Abs(p.x - truckX) < 1.35f + slack && p.y > -.3f - slack && p.y < 2.1f + slack;
     public void Served(Flavour f) { truckTilt.V = 200; truckOut = 0; sparks.Confetti(truckX, 1.4f, 26, 5.5f); sparks.Wave(truckX, .9f, 1.6f, Paint.Pink); }
 
@@ -186,13 +188,14 @@ public sealed class Life
 
     float cartIn, glad, cartX, cartY, cartS = 1; bool cartCan;
     public Vector2 CartMiddle => new(cartX, cartY + 1.1f * cartS);
+    public float CartTop => cartY + 2.5f * cartS;
     public void Gladden() => glad = 2.2f;
 
     void Cart(Game game, View view, float dt)
     {
         bool on = game.Cart != null; cartIn = Mathf.MoveTowards(cartIn, on ? 1 : 0, dt * .8f); glad -= dt; cartCan = on && game.Cart.CanVisit; cartS = view.Size * .80f;
-        // On tall screens there is no room beside the button, so she sets up across the street.
-        if (view.Tall) { cartS = .92f; cartX = Mathf.Max(-2.75f, view.FreeLeft + 1.42f * cartS) + (1 - Feel.Out(cartIn)) * -6; cartY = town.TopY + .16f; }
+        // Where there is no room beside the button, she sets up across the street.
+        if (view.Across) { cartS = .92f; cartX = Mathf.Max(-2.75f, view.FreeLeft + 1.42f * cartS) + (1 - Feel.Out(cartIn)) * -6; cartY = town.TopY + .16f; }
         else { cartX = Mathf.Min(3.45f * view.Size, view.FreeRight - 1.1f * view.Size) + (1 - Feel.Out(cartIn)) * 9; cartY = view.FreeBottom + .50f * view.Size; }
     }
 

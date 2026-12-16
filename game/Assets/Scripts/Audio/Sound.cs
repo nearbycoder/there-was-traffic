@@ -15,7 +15,16 @@ public sealed class Sound : MonoBehaviour
     readonly Dictionary<string, float> loopGoal = new();
     readonly AudioSource[] voices = new AudioSource[Voices];
     readonly float[] until = new float[Voices], weight = new float[Voices];
+    readonly List<(AudioClip Clip, float Volume, float Pitch, float Pan, float At)> early = new();
     float sfx = 1;
+
+#if UNITY_WEBGL && !UNITY_EDITOR
+    [System.Runtime.InteropServices.DllImport("__Internal")] static extern int TrafficHear();
+    /// <summary>A browser stays silent until somebody clicks or presses a key. Unity's own clock does not wait for that, so whatever is started before comes in somewhere in the middle, or never.</summary>
+    public static bool Allowed => TrafficHear() != 0;
+#else
+    public static bool Allowed => true;
+#endif
 
     public static void Create()
     {
@@ -48,13 +57,17 @@ public sealed class Sound : MonoBehaviour
         if (me.last.TryGetValue(name, out float t) && now - t < gap && now >= t) return;
         me.last[name] = now;
         // The files are balanced against each other already, so the caller's volume only leans on that balance.
-        volume = .55f * Mathf.Pow(volume / .55f, .45f);
+        volume = .55f * Mathf.Pow(volume / .55f, .45f); if (Allowed) me.Say(clip, volume, pitch, pan); else me.early.Add((clip, volume, pitch, pan, now));
+    }
+
+    void Say(AudioClip clip, float volume, float pitch, float pan)
+    {
         // A free voice, or the quietest one that is busy
-        int best = -1; float low = volume;
-        for (int i = 0; i < Voices; i++) { if (me.until[i] <= now) { best = i; break; } if (me.weight[i] < low) { low = me.weight[i]; best = i; } }
+        int best = -1; float low = volume, now = Time.unscaledTime;
+        for (int i = 0; i < Voices; i++) { if (until[i] <= now) { best = i; break; } if (weight[i] < low) { low = weight[i]; best = i; } }
         if (best < 0) return;
-        var s = me.voices[best]; s.Stop(); s.clip = clip; s.volume = Mathf.Clamp01(volume) * me.sfx; s.pitch = pitch; s.panStereo = Mathf.Clamp(pan, -.7f, .7f); s.Play();
-        me.until[best] = now + clip.length / Mathf.Max(.1f, Mathf.Abs(pitch)); me.weight[best] = volume;
+        var s = voices[best]; s.Stop(); s.clip = clip; s.volume = Mathf.Clamp01(volume) * sfx; s.pitch = pitch; s.panStereo = Mathf.Clamp(pan, -.7f, .7f); s.Play();
+        until[best] = now + clip.length / Mathf.Max(.1f, Mathf.Abs(pitch)); weight[best] = volume;
     }
 
     /// <summary>One of name_1 .. name_n, never the same twice in a row.</summary>
@@ -71,13 +84,16 @@ public sealed class Sound : MonoBehaviour
         if (!me.loops.ContainsKey(name))
         {
             if (volume <= 0 || !me.clips.TryGetValue(name, out var clip)) return;
-            var s = me.gameObject.AddComponent<AudioSource>(); s.clip = clip; s.loop = true; s.volume = 0; s.Play(); me.loops[name] = s;
+            var s = me.gameObject.AddComponent<AudioSource>(); s.clip = clip; s.loop = true; s.volume = 0; me.loops[name] = s;
         }
         me.loopGoal[name] = volume;
     }
 
     void Update()
     {
+        // The click that allows everything wants to be heard itself.
+        if (early.Count > 0) early.RemoveAll(e => Time.unscaledTime - e.At > .5f); if (!Allowed) return;
+        foreach (var e in early) Say(e.Clip, e.Volume, e.Pitch, e.Pan); early.Clear();
         foreach (var (name, s) in loops)
         {
             float goal = loopGoal[name] * sfx; s.volume = Mathf.MoveTowards(s.volume, goal, Time.unscaledDeltaTime * .8f);
