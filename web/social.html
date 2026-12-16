@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>There Was Traffic: the picture for links</title>
+<meta name="robots" content="noindex">
+<!-- 1200 x 630. Only here to take media/social.png from, with a headless browser and a window of that size. -->
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="stylesheet" href="site.css">
+<style>
+  :root { --k: 1 }
+  html, body { background: #2f2470 }
+  #picture { position: relative; width: 1200px; height: 630px; overflow: hidden; background: linear-gradient(#3d2b78, #a24c92 22%, #ee8a7e 33%, #ffcf8a 42%) }
+  #picture img, #picture canvas { position: absolute; max-width: none; height: auto }
+  #picture .f { position: absolute; line-height: 1.12; white-space: nowrap }
+  .far, .row { position: absolute; left: 0; right: 0; background: center bottom / auto 100% repeat-x }
+  .row { background-position: left top }
+  .row i { position: absolute; left: 632px; width: 136px; top: 0; bottom: 0; background: left top / 100% auto repeat-y }
+  .car { width: 0; height: 0 }
+</style>
+</head>
+<body>
+<main id="picture">
+  <div class="far" style="top:112px;height:128px;background-image:url(pictures/skyline_evening.webp)"></div>
+  <div class="far" style="top:176px;height:64px;background-image:url(pictures/hills_evening.webp)"></div>
+  <img src="pictures/cloud_b_evening.webp" style="left:926px;top:26px;width:150px" alt="">
+  <img src="pictures/cloud_a_evening.webp" style="left:-70px;top:150px;width:230px" alt="">
+  <img src="pictures/tree_round_spring_evening.webp" style="left:912px;top:84px;width:112px" alt="">
+  <img src="pictures/bookshop_evening.webp" style="left:1092px;top:42px;width:196px" alt="">
+  <img src="pictures/cafe_evening.webp" style="left:612px;top:0;width:290px" alt="">
+  <div class="far" style="top:228px;height:62px;background-image:url(pictures/pave_evening.webp)"></div>
+  <img src="pictures/cafe_chairs.webp" style="left:860px;top:152px;width:198px" alt="">
+  <img src="pictures/rhoda.webp" style="left:1008px;top:127px;width:132px;transform:scaleX(-1)" alt="">
+  <img src="pictures/cafe_top.webp" style="left:873px;top:113px;width:173px" alt="">
+
+  <div class="row" style="top:272px;height:92px;background-image:url(pictures/street_stars.webp)"><i style="background-image:url(pictures/cross_stars.webp)"></i></div>
+  <div class="row" style="top:362px;height:92px;background-image:url(pictures/street_water.webp)"><i style="background-image:url(pictures/cross_water.webp)"></i></div>
+  <div class="row" style="top:452px;height:100px;background-image:url(pictures/street_road.webp)"><i style="background-image:url(pictures/cross_road.webp)"></i></div>
+  <div id="cars"></div>
+  <div class="far" style="top:546px;height:84px;background:left top / 430px auto url(pictures/paving_evening.webp)"></div>
+
+  <div id="button"></div>
+  <img src="pictures/otto.webp" style="left:258px;top:334px;width:372px" alt="">
+  <img src="pictures/logo_big.webp" style="left:26px;top:18px;width:560px" alt="There Was Traffic">
+  <img src="pictures/w_honk.webp" style="left:924px;top:385px;width:132px;transform:rotate(-6deg)" alt="">
+  <p class="f him" style="left:212px;top:292px;font-size:26px;padding:13px 24px 25px 19px">On my way!</p>
+  <p class="f her" style="left:1062px;top:52px;font-size:21px;padding:12px 14px 24px 26px">No hurry</p>
+  <p class="f card" style="left:652px;top:560px;font:400 27px/1 'Street Display';padding:13px 18px 15px">He is late for a date. You work the button.</p>
+</main>
+<script>
+  // the vehicles and the button come in parts, see site.js
+  const picture = (name, host, l, t, w) => { const i = new Image(); i.alt = ''; i.src = `pictures/${name}.webp`; i.style.cssText = `left:${l}px;top:${t}px;width:${w}px`; host.append(i); return i }
+  const CARS = { taxi: [[-1.215, 1.55, 2.41], ['wheel', .69, -.62, .62, .245]], van: [[-1.24, 2.16, 2.47], ['wheel', .69, .62, -.58, .245]], hatchback: [[-1.075, 1.71, 2.165], ['wheel', .645, -.53, .53, .22]], moon_buggy: [[-1.67, 2.245, 3.315], ['wheel', .855, -.66, .66, .33]], rocket: [[-1.695, 2.22, 3.22]], ufo: [[-1.865, 2.44, 3.625]], swan_boat: [[-1.785, 2.16, 3.44]], tugboat: [[-1.705, 2.175, 3.38]], barge: [[-1.765, 1.82, 3.53]] }
+  const car = (name, x, y, u, wow) => { const [b, w] = CARS[name], h = document.getElementById('cars'); picture(`car_${name}_l${wow ? '_wow' : ''}`, h, x + b[0] * u, y - b[1] * u, b[2] * u); if (w) for (const k of [w[2], w[3]]) picture(`part_${name}_${w[0]}`, h, x + (k - w[1] / 2) * u, y - (w[4] + w[1] / 2) * u, w[1] * u) }
+  car('moon_buggy', 872, 352, 66, 1); car('rocket', 1046, 348, 68); car('ufo', 1204, 352, 64)
+  car('swan_boat', 880, 444, 72, 1); car('tugboat', 1048, 442, 70); car('barge', 1206, 444, 70)
+  car('taxi', 878, 534, 76, 1); car('van', 1064, 532, 76); car('hatchback', 1230, 534, 74)
+
+  const b = 76, X = 138, Y = 462, host = document.getElementById('button'), P = (n, l, t, w) => picture(n, host, X + l * b, Y - t * b, w * b)
+  P('bt_pole', -.4125, -.7775, .8267); P('bt_box', -1.3625, 1.9225, 2.7267)
+  const c = document.createElement('canvas'), k = 2; c.width = 2 * b * k; c.height = 2.56 * b * k; c.style.cssText = `left:${X - b}px;top:${Y - 1.6 * b}px;width:${2 * b}px`; host.append(c)
+  P('bt_wall_red', -.71, .65, 1.42); P('bt_dome_red', -.71, .755, 1.42)
+  const g = c.getContext('2d'), x = v => (v + 1) * b * k, y = v => (1.6 - v) * b * k, D = 1.74 / 42, dot = (px, py, r, f) => { g.fillStyle = f; g.beginPath(); g.arc(px, py, r, 0, 7); g.fill() }, font = { W: 'hhhllla', A: 'ehhvhhh', I: 'e44444e', T: 'v444444' }, off = 9
+  for (let i = 0; i < 42; i++) for (let j = 0; j < 7; j++) { const l = font['WAIT'[(i - off) / 6 | 0]], q = (i - off) % 6, on = i >= off && l && q < 5 && parseInt(l[j], 32) >> (4 - q) & 1; dot(x(-.87 + (i + .5) * D), y(1.25 + (3 - j) * D), D * b * k * .42, on ? '#ffb72b' : 'rgba(255,183,43,.11)') }
+  for (let i = 0; i < 36; i++) { const a = (90 - 360 * (i + .5) / 36) / 57.296, px = x(Math.cos(a) * .832), py = y(.03 + Math.sin(a) * .784), r = .053 * b * k, on = i < 27; dot(px, py + r * .2, r * 1.36, '#2b1a3f'); dot(px, py, r, on ? '#ffd24a' : '#3a3c66'); dot(px - r * .3, py - r * .34, r * .28, on ? 'rgba(255,255,255,.9)' : 'rgba(255,255,255,.18)') }
+</script>
+</body>
+</html>

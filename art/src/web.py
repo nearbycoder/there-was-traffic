@@ -98,6 +98,34 @@ def slime():
     t.save()
 
 
+def _slick(y, s, p): return y + .012 * math.sin(TAU * 2 * s + p) + .009 * math.sin(TAU * 5 * s + p * 2)          # the edge of a trail that lies down
+
+
+def slime_flat():
+    """The same trail on the last pavement, seen from the side and therefore flatter. Repeats after 3."""
+    t = Tile("slime_flat", 3, .42, None, 4); n = 120; X = [3 * i / n for i in range(n + 1)]
+    t.mark(Polygon([(x, _slick(.075, x / 3, 0)) for x in X] + [(x, _slick(.345, x / 3, 2)) for x in X[::-1]]), "#eafff6", .46)
+    t.mark(Polygon([(x, _slick(.115, x / 3, 1)) for x in X] + [(x, _slick(.160, x / 3, 1.4)) for x in X[::-1]]), "white", .55)
+    for x, y, r in ((.4, .27, .040), (.95, .24, .024), (1.55, .28, .048), (2.15, .25, .028), (2.7, .29, .036)): t.mark(ell(x, y, r * 1.5, r * .62), "white", .75)
+    t.save()
+
+
+def slime_bend():
+    """Where he comes down from the pier and turns towards the café. The strip arrives at the top, as wide as `slime`; the rest leaves on the right, as high as `slime_flat`."""
+    from inkkit import _spline
+    H = 1.0; W = 1.5; e = lambda s, p: .035 * math.sin(TAU * 2 * s + p) + .022 * math.sin(TAU * 5 * s + p * 2); down = lambda x, p, d: [(x + e(-k / 3, p), H - k) for k in d]
+    top = (0, .05, .10, .15); far = (1.30, 1.36, 1.43, W); L = _spline([*down(.12, 0, top), (.085, .62), (.10, .40), (.20, .20), (.40, .090), (.70, .058), (1.02, .066), *[(x, _slick(.075, (x - W) / 3, 0)) for x in far]], False, 10)
+    R = _spline([*down(.78, 2, top), (.835, .68), (.865, .54), (.945, .425), (1.10, .358), *[(x, _slick(.345, (x - W) / 3, 2)) for x in far]], False, 10)
+    A = _spline([*down(.20, 1, top), (.185, .62), (.205, .42), (.30, .25), (.50, .145), (.76, .105), (1.05, .106), *[(x, _slick(.115, (x - W) / 3, 1)) for x in far]], False, 10)
+    B = _spline([*down(.30, 1.4, top), (.285, .63), (.300, .45), (.385, .300), (.555, .195), (.79, .152), (1.06, .150), *[(x, _slick(.160, (x - W) / 3, 1.4)) for x in far]], False, 10)
+    s = skia.Surface(int(W * PPU), int(H * PPU)); cv = s.getCanvas(); cv.clear(0)                      # exactly this big: it has to meet its neighbours
+    for g, c, al in ((Polygon([*L, *R[::-1]]), "#eafff6", .46), (Polygon([*A, *B[::-1]]), "white", .55), (ell(.56, .66, .036, .050), "white", .75), (ell(.63, .36, .055, .040), "white", .75), (ell(1.06, .255, .052, .020), "white", .75)):
+        path = skia.Path()
+        for q in _polys(_fix(g)): path.addPoly([skia.Point(float(x * PPU), float((H - y) * PPU)) for x, y in q.exterior.coords], True)
+        cv.drawPath(path, _paint(c, al))
+    d = os.path.join(inkkit.OUT, "slime_bend"); os.makedirs(d, exist_ok=True); s.makeImageSnapshot().save(os.path.join(d, "tile.png"), skia.kPNG); print("[ink] slime_bend")
+
+
 # ---- the edges of the decks -----------------------------------------------------------------------
 W, H = 8, .78
 
@@ -228,31 +256,49 @@ def fr_airmail():
     with a.part("main"):
         g = rrect(0, 0, n, n, 5 * U); a.add(g, "#fffaf0", shade=False, line=False); band = g - rrect(8.5 * U, 8.5 * U, n - 17 * U, n - 17 * U, 2 * U)
         for i in range(-4, 9):
-            for k, c in ((0, "#ea3d47"), (.5, "#2a78d0")): x = (i + k) * P; a.mark(Polygon([(x, 0), (x + P * .25, 0), (x + P * .25 + n, n), (x + n, n)]) & band, c) if False else a.mark(Polygon([(x + P * .02, 0), (x + P * .27, 0), (x + P * .27 - n, n), (x + P * .02 - n, n)]) & band, c)
+            for k, c in ((0, "#ea3d47"), (.5, "#2a78d0")): x = (i + k) * P; a.mark(Polygon([(x + P * .02, 0), (x + P * .27, 0), (x + P * .27 - n, n), (x + P * .02 - n, n)]) & band, c)
         a.mark(g - move(g, -1.6 * U, 2 * U), "ink", .12)
     a.save()
 
 
 def fr_tag():
-    """Luggage tag that may grow downwards. The hole and the string stay at the top."""
+    """Luggage tag that may grow both ways. What has to stay round and in the middle, the eyelet, is a picture of its own: tag_loop."""
     a = Art("fr_tag", bg="sky", outer=3.6 * U, inner=.018, wobble=.5); w, h = 120 * U, 130 * U; c = 24 * U
     with a.part("main"):
         g = poly([(0, 0), (w, 0), (w, h - c), (w - c, h), (c, h), (0, h - c)], [9 * U, 9 * U, 5 * U, 5 * U, 5 * U, 5 * U]); a.add(g, "#fff3da", shade=False, line=False); a.mark(g - move(g, -2.2 * U, 2.6 * U), shadow("#fff3da", 1)); a.mark(_sbox(-1, h - 46 * U, 9, h - 34 * U) & g, "coral"); a.mark(_sbox(-1, h - 46 * U, 9, h - 44.4 * U) & g, shadow("coral", 1)); a.mark(_sbox(-1, h - 46 * U, 9, h - 34 * U) & (g - move(g, -2.2 * U, 2.6 * U)), shadow("coral", 1))
-        q = puff(g, -3.2 * U); a.mark(q - puff(q, -.8 * U), "#e8d3a8", .8); a.add(ell(w / 2, h - 17 * U, 10 * U), "gold", shade=.03, line=.02); a.cut(ell(w / 2, h - 17 * U, 4.6 * U))
+        q = puff(g, -3.2 * U); a.mark(q - puff(q, -.8 * U), "#e8d3a8", .8)
     a.save()
 
 
-def fr_ticket():
-    """A parking ticket: red head, a torn edge with holes on the left, notches all round. Grows both ways."""
-    a = Art("fr_ticket", bg="night", outer=3.0 * U, inner=.016, wobble=.4); w, h = 108 * U, 84 * U
+def tag_loop():
+    """A nail, a loop of string over it, and the eyelet both ends of the string go through. (0, 0) is the middle of the eyelet, the nail is 1.02 above it."""
+    from effects import _rope, _arc
+    a = Art("tag_loop", bg="sky", outer=.045, inner=.020, wobble=.4); N = 1.02
+    with a.part("eye"): a.add(ell(0, 0, .172), "#eeb44c", shade=.030, line=False); a.mark(_arc(0, 0, .138, 130, 215, [.010, .026, .010]), "white", .9); a.add(ell(0, 0, .098), "ink", shade=False, line=False)
+    with a.part("string", ink=.030): _rope(a, [(.030, .0), (.040, .16), (.092, .42), (.128, .70), (.105, .95), (0, 1.055), (-.105, .95), (-.128, .70), (-.092, .42), (-.040, .16), (-.030, .0)], .062)
+    with a.part("nail"): a.add(ell(0, N, .082, .078), "steel", shade=.022, line=False); a.mark(ell(-.025, N + .026, .024, .018), "white", .95)
+    a.save()
+
+
+def seal():
+    """What the council stamps on a paid ticket."""
+    a = Art("seal", bg="#ffe9a6", wobble=.5); G = "#12855f"
+    with a.part("main", plain=True): a.add(ell(0, 0, .56), "#ffe9a6", shade=False, line=False); a.mark(ring(0, 0, .515, .062), G); a.mark(turn(letters("+2%", .0, -.135, .385, "Lilita"), 13), G)
+    a.save()
+
+
+def _paddle(name, g, color, word, size):
+    """What a crossing guard holds up. It sticks out of the lower edge of the window, so the handle is long."""
+    a = Art(name, bg="sky", outer=.066, inner=.030, wobble=.7)
     with a.part("main"):
-        g = rrect(0, 0, w, h, 3 * U)
-        for i in range(7): y = (6 + i * 12) * U; g = g - ell(0, y, 2.6 * U) - ell(w, y, 2.6 * U)
-        red = "#d5303c"                                                                           # darker than the signs, the offence is written on it in small white letters
-        a.add(g, "#ffe9a8", shade=False, line=False); a.mark(_sbox(-1, h - 20 * U, 9, h + 1) & g, red); a.mark(_sbox(-1, h - 21.4 * U, 9, h - 20 * U) & g, shadow(red, 1)); a.mark(_sbox(-1, h - 5 * U, 9, h - 3.2 * U) & puff(g, -2.4 * U), light(red, 1), .9)
-        a.mark(g - move(g, -1.8 * U, 2.2 * U), "#8a4a1c", .22)
-        for i in range(6): a.mark(ell(25 * U, (6 + i * 12) * U, 1.5 * U), "#b98a3e", .85)
+        a.add(rrect(-.115, -2.1, .23, 1.6, .05), "#c98350", shade=.05); a.mark(rrect(-.065, -2.0, .045, 1.4, .02), light("#c98350", 1.2), .9)
+        a.add(g, "white", shade=.05, line=.030); f = puff(g, -.085); a.add(f, color, shade=.050, line=False); a.mark(letters(word, 0, -size * .355, size, "Overpass", spacing=.005), "white")
+        s = puff(f, -.055); a.mark(((s - move(s, .030, -.038)) & poly([(-.9, .22), (-.28, .9), (-.9, .9)], 0)).buffer(-.004).buffer(.004), "white", .8)
     a.save()
+
+
+def ctl_stop(): _paddle("ctl_stop", poly([(.82 * math.cos(math.radians(22.5 + 45 * i)), .82 * math.sin(math.radians(22.5 + 45 * i))) for i in range(8)], .07), "sign_red", "STOP", .465)
+def ctl_go(): _paddle("ctl_go", ell(0, 0, .785), "sign_green", "GO", .72)
 
 
 def fr_phone():
@@ -266,18 +312,6 @@ def fr_phone():
 
 
 # ---- wood, cloth, chain ---------------------------------------------------------------------------
-def awning():
-    t = Tile("awning", 3.2, .86, None, 3); top, lip = .80, .30
-    for i in range(8):
-        x = i * .4; c = "#f0468c" if i % 2 else "white"; g = _sbox(x, lip, x + .4, top) | ell(x + .2, lip, .2, .19)
-        t.mark(move(puff(g, .05), .010, -.02), "ink")
-    for i in range(8):
-        x = i * .4; c = "#f0468c" if i % 2 else "#fff6e6"; g = _sbox(x, lip, x + .4, top) | ell(x + .2, lip, .2, .19)
-        t.mark(g, c); t.mark(_sbox(x, lip - .015, x + .4, lip + .05), shadow(c, 1), .9); t.mark(g & _sbox(x, 0, x + .4, lip) - move(g, -.02, .05), shadow(c, 1), .9); t.mark(_sbox(x + .05, lip + .09, x + .10, top - .09), "white", .45)
-        t.mark(_sbox(x - .011, lip - .02, x + .011, top), "ink", .85)
-    wavy(t, 0, 0, top, .062, amp=.005); t.save()
-
-
 def plank():
     """A shelf, seen a little from above."""
     t = Tile("plank", 4, .40, None, 5); C = "#c08350"; t.mark(_sbox(0, .24, 4, .36), light(C, .9)); t.mark(_sbox(0, .06, 4, .24), C)
@@ -292,12 +326,6 @@ def chain():
     for y, flat in ((.1, False), (.3, True)):
         if flat: t.mark(rrect(.10 - .050, y - .145, .10, .29, .045), "ink"); t.mark(rrect(.10 - .018, y - .115, .036, .23, .018), "steel")
         else: g = rrect(.10 - .085, y - .14, .17, .28, .085); t.mark(g, "ink"); q = puff(g, -.028); t.mark(q, "steel"); t.mark(puff(g, -.062), "ink"); t.mark(_sbox(0, y - .2, .075, y + .2) & (q - puff(g, -.062)), "chrome")
-    t.save()
-
-
-def rope():
-    t = Column("rope", .16, .24, None, 1); t.mark(_sbox(.03, -1, .13, 2), "ink")
-    for i in range(-1, 4): y = i * .08; t.mark(poly([(.048, y), (.112, y + .045), (.112, y + .085), (.048, y + .040)], .006), "#e6b87f"); t.mark(poly([(.048, y + .022), (.112, y + .067), (.112, y + .085), (.048, y + .040)], .004), shadow("#e6b87f", 1))
     t.save()
 
 
@@ -429,21 +457,22 @@ def stars_b(): _stars("stars_b", 26, 8, 9)
 
 
 def shell_world():
-    """Otto's shell as a place of its own: big enough to have a horizon. Drawn 15 wide, exported smaller."""
-    a = Art("shell_world", bg="space", outer=.085, inner=.05, wobble=0); C, B = "shell", "#ffbe85"; R = 7.5
-    g = blob([(R * math.cos(TAU * i / 26) * (1 + .012 * math.sin(i * 2.1)), R * .93 * math.sin(TAU * i / 26) * (1 + .012 * math.cos(i * 1.7))) for i in range(26)]); a.add(g, C, shade=.5, line=False)
-    c = (.15, .25); P = []; W = []; Q = []
-    for i in range(170):
-        t = i / 169; an = math.radians(-60 - t * 1010); r = .35 * (R * 1.02 / .35) ** (t ** .90); P.append((c[0] + math.cos(an) * r * 1.0, c[1] + math.sin(an) * r * .93)); W.append(.12 + r * .24)
-    a.mark(stroke(P, W, smooth=False), B); a.mark(stroke(P, [w * .30 for w in W], smooth=False), light(B, .9))
-    for i in range(170):
-        t = i / 169; an = math.radians(120 - t * 1010); r = .32 * (R * 1.0 / .32) ** (t ** .90); Q.append((c[0] + math.cos(an) * r * 1.0, c[1] + math.sin(an) * r * .93))
-    a.line(Q, .11, "ink", taper=False); a.mark(g - move(g, -.42, .55), "ink", .16); s = puff(g, -.35); a.mark((s - move(s, .22, -.30)) & poly([(-R, .5), (-R * .2, R), (-R, R)], 0), light(C, 2), .85); a.save(preview=False)
-
-
-def mini_post():
-    """A short concrete foot for sign posts."""
-    a = Art("mini_post", bg="paving", outer=.045); a.add(poly([(-.22, 0), (.22, 0), (.16, .16), (-.16, .16)], .03), "stone", shade=.04); a.save()
+    """Otto's shell as a place of its own: big enough to have a horizon, and that is all one sees of it. One unit here is one unit of the page. The ground is .6 below the edge of the scene."""
+    a = Art("shell_world", bg="space", outer=.062, inner=.034, wobble=1.1); C, B = "shell", "#ffbe85"; R, H = 8.6, 2.45; cy = H - R; R_ = __import__("random").Random(11)
+    P = lambda t, d: ((R - d) * math.sin(math.radians(t)), cy + (R - d) * math.cos(math.radians(t)))                      # t: degrees to the right of the top; d: how far down from the horizon
+    def band(d0, d1, a0=-60, a1=60, n=90): T = [a0 + (a1 - a0) * i / n for i in range(n + 1)]; return Polygon([P(t, d0(t)) for t in T] + [P(t, d1(t)) for t in T[::-1]])
+    wide = lambda t: 1.34 + .0150 * t + .016 * math.sin(t * .23)                                                          # a shell grows: this whorl is narrow where it is old and wide where it is young
+    inner = lambda t, k: wide(t) + k * (1.02 + .010 * t)                                                                  # the whorl before it
+    g = ell(0, cy, R) & _sbox(-9, -.15, 9, 9); a.add(g, C, shade=False, line=False)
+    a.mark(band(lambda t: wide(t) * .30, lambda t: wide(t) * .64), B); a.mark(band(lambda t: wide(t) * .385, lambda t: wide(t) * .50), light(B, .9))
+    a.mark(band(wide, lambda t: 9), shadow(C, .35)); a.mark(band(lambda t: inner(t, .34), lambda t: inner(t, .72)), B); a.mark(band(lambda t: inner(t, .44), lambda t: inner(t, .57)), light(B, .9)); a.mark(band(wide, lambda t: wide(t) + .13), shadow(C, 1.2), .75)
+    for i, t in enumerate(range(-39, 46, 5)):                                                                             # growth lines: one for every winter
+        u = t + R_.uniform(-1.3, 1.3); w = wide(u); d0, d1 = w * R_.uniform(.12, .20), w * R_.uniform(.80, .92); a.mark(stroke([P(u - 1.1 * (1 - (2 * k / 6 - 1) ** 2), d0 + (d1 - d0) * k / 6) for k in range(7)], [.010, .034, .042, .040, .034, .024, .008]), shadow(C, .8), .5)
+    for t, d, r in ((-24.5, .50, .23), (-14.5, .25, .13), (-8.5, .86, .30), (1.8, .30, .17), (9.6, .98, .22), (17.0, .46, .33), (27.5, 1.22, .26), (31.0, .42, .16), (-31, .62, .12)):      # craters, flat because they are seen from the side, without ink because they are far away
+        x, y = P(t, d); k = .34 + .20 * min(1, d); dent = turn(ell(x, y, r, r * k), -t, (x, y)); a.mark(move(puff(dent, .030), .022, -.034), light(C, 1.3), .9); a.mark(dent, shadow(C, .75)); a.mark(dent - move(dent, r * .16, -r * .20), shadow(C, 1.45))
+    T = [t for t in range(-46, 48, 3) if P(t, wide(t))[1] > -.22]; a.line([P(t, wide(t)) for t in T], .072, "ink", taper=False)      # the seam between two whorls
+    sh = g - move(ell(0, cy, R), -.30, .09); a.mark(sh & _sbox(0, -1, 9, 9), shadow(C, 1.1), .6); a.mark(band(lambda t: .105, lambda t: .105 + .085 * math.sin(math.pi * (t + 32) / 24), -32, -8, 30), light(C, 2.2), .95); a.mark(puff(Point(*P(-6.4, .140)), .040), light(C, 2.2), .95)
+    a.save(preview=False)
 
 
 class Both(Tile):
@@ -523,6 +552,6 @@ def flowerpot():
     a.save()
 
 
-ALL = [pier_spring, pier_plain, pier_autumn, pier_winter, pier_space, slime, deck_bike, deck_road, deck_rail, deck_water, deck_runway, deck_pave, sg_round, sg_diamond, sg_square, sg_octagon, fr_bulbs, fr_airmail, fr_tag, fr_ticket, fr_phone,
-       awning, plank, chain, rope, snowbank, st_mac, st_win, st_linux, st_android, st_ios, st_web, postmark, planet_ring, planet_mint, planet_lilac, comet, stars_a, stars_b, shell_world, mini_post, btn_foot, paint_scroll, earth, burrow, flowerpot]
+ALL = [pier_spring, pier_plain, pier_autumn, pier_winter, pier_space, slime, slime_flat, slime_bend, deck_bike, deck_road, deck_rail, deck_water, deck_runway, deck_pave, sg_round, sg_diamond, sg_square, sg_octagon, fr_bulbs, fr_airmail, fr_tag, tag_loop, seal, ctl_stop, ctl_go, fr_phone,
+       plank, chain, snowbank, st_mac, st_win, st_linux, st_android, st_ios, st_web, postmark, planet_ring, planet_mint, planet_lilac, comet, stars_a, stars_b, shell_world, btn_foot, paint_scroll, earth, burrow, flowerpot]
 if __name__ == "__main__": draw(*ALL)
