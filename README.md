@@ -50,7 +50,7 @@ The game saves by itself on the device or in the browser profile. Clearing the s
 | Platform | Package |
 | --- | --- |
 | macOS | ZIP for Apple silicon, macOS 12 or later. The app has an ad hoc signature and is not notarized, so macOS says no the first time; after that, System Settings › Privacy & Security offers *Open Anyway*. Unity 7 has no player for Intel Macs: play in the browser there. |
-| Windows | 64-bit ZIP. Extract the whole folder, then open `ThereWasTraffic.exe`. |
+| Windows | 64-bit ZIP. Extract the whole folder, then open `ThereWasTraffic.exe`. Windows may warn about an unknown publisher; *More info* then offers *Run anyway*. |
 | Linux | x86-64 TAR.GZ. Extract it, then run `ThereWasTraffic.x86_64` next to its data folder. |
 | Android | Signed ARM64 APK for Android 8 and later. |
 | iPhone and iPad | Open [the browser version](https://nearbycoder.github.io/there-was-traffic/play/) in Safari, tap Share, then [Add to Home Screen](https://support.apple.com/guide/iphone/turn-a-website-into-an-app-iphea86e5236/ios). The IPA is for iOS 16 and later, unsigned, and has to be signed before it can be installed. There is also a build for the simulator on Apple silicon. |
