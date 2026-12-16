@@ -1,0 +1,532 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>There Was Traffic: a free idle clicker about a very late snail</title>
+<meta name="description" content="Otto is a snail. He is late for a date across the street, and you work the crosswalk button. A free cartoon idle clicker for the browser, desktop and phones. No ads, no tracking, nothing to buy.">
+<link rel="canonical" href="https://nearbycoder.github.io/there-was-traffic/">
+<meta name="theme-color" content="#4fb6f7">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="There Was Traffic">
+<meta property="og:title" content="There Was Traffic">
+<meta property="og:description" content="A snail is late for a date across the street. You work the crosswalk button. Free, in your browser.">
+<meta property="og:url" content="https://nearbycoder.github.io/there-was-traffic/">
+<meta property="og:image" content="https://nearbycoder.github.io/there-was-traffic/media/social.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Otto the snail at a crosswalk button, with three lanes of animals in traffic between him and the café.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="There Was Traffic">
+<meta name="twitter:description" content="A snail is late for a date across the street. You work the crosswalk button. Free, in your browser.">
+<meta name="twitter:image" content="https://nearbycoder.github.io/there-was-traffic/media/social.png">
+<meta name="twitter:image:alt" content="Otto the snail at a crosswalk button, with three lanes of animals in traffic between him and the café.">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="icons/favicon-64.png" sizes="64x64" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<link rel="preload" href="fonts/lilita.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/overpass-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="pictures/fr_card.webp" as="image" type="image/webp">
+<link rel="preload" href="pictures/fr_yellow.webp" as="image" type="image/webp">
+<script>document.documentElement.className = 'js'</script>
+<link rel="stylesheet" href="site.css">
+<script src="site.js" defer onerror="document.documentElement.className = 'lost'"></script>
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "VideoGame", "name": "There Was Traffic", "description": "An idle clicker about a snail who is late for a date across the street. You work the crosswalk button.", "url": "https://nearbycoder.github.io/there-was-traffic/", "image": "https://nearbycoder.github.io/there-was-traffic/media/social.png", "genre": ["Idle", "Clicker", "Casual"], "gamePlatform": ["Web browser", "macOS", "Windows", "Linux", "Android", "iOS"], "applicationCategory": "Game", "operatingSystem": "Any", "playMode": "SinglePlayer", "featureList": ["Plays by touch, with mouse and keyboard, or with a controller", "Separate switches for music and sound effects", "A calm picture without shaking or flashes"], "inLanguage": "en", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "author": {"@type": "Organization", "name": "nearbycoder", "url": "https://github.com/nearbycoder"}}
+</script>
+</head>
+<body>
+<a class="skip" href="#downloads">Skip to the downloads</a>
+<button class="paddle" type="button" aria-pressed="false" hidden><img src="pictures/ctl_stop.webp" width="220" height="397" alt="" fetchpriority="low"><img class="go" src="pictures/ctl_go.webp" width="220" height="390" alt="" fetchpriority="low"><span class="vh">Stop the traffic</span></button>
+
+<main id="road">
+
+<!-- The near pavement. Morning, spring. -->
+<section class="scene hero near" id="here" data-hour="day" aria-labelledby="title">
+  <div class="sky" aria-hidden="true">
+    <img class="sun" src="pictures/sun.webp" width="393" height="348" alt="" fetchpriority="low">
+    <i class="drift par" style="--p:30;top:9%"><img src="pictures/cloud_c.webp" width="760" height="306" alt="" style="--w:3.4;--from:8;--t:150"></i>
+    <i class="drift par" style="--p:20;top:34%"><img src="pictures/cloud_b.webp" width="486" height="236" alt="" style="--w:2;--from:60;--t:190"></i>
+    <i class="drift par" style="--p:44;top:2%"><img src="pictures/cloud_a.webp" width="860" height="332" alt="" style="--w:3.8;--from:74;--t:120"></i>
+    <i class="town par" style="--p:36"></i>
+    <i class="hills par" style="--p:18"></i>
+  </div>
+  <div class="yard" aria-hidden="true">
+    <img class="prop back" src="pictures/tree_round_spring.webp" width="383" height="512" alt="" style="--l:-1.05;--w:2.5">
+    <img loading="lazy" class="prop back wide" src="pictures/bakery.webp" width="674" height="734" alt="" style="--r:-1.5;--w:3.5">
+    <img loading="lazy" class="prop back wide" src="pictures/tree_tall_spring.webp" width="259" height="556" alt="" style="--r:1.5;--w:1.35;--y:.06">
+    <img class="prop" src="pictures/mailbox.webp" width="179" height="315" alt="" style="--r:.5;--w:.86;--y:-.34">
+    <img loading="lazy" class="prop widest" src="pictures/bush_spring.webp" width="303" height="186" alt="" style="--r:2.2;--w:1.5;--y:-.1">
+  </div>
+  <div class="ground" aria-hidden="true"></div>
+
+  <div class="gantry">
+    <i class="post a" aria-hidden="true"></i><i class="post b" aria-hidden="true"></i>
+    <h1 id="title"><img src="pictures/logo_big.webp" width="1429" height="702" alt="There Was Traffic" fetchpriority="high"></h1>
+    <p class="f card pitch">An idle clicker about a snail who is late for a date across the street. You work the crosswalk button.</p>
+    <p class="keys"><a class="f key yellow big" id="play" href="./play/">Play in your browser</a> <a class="f key white" href="#downloads">Downloads</a></p>
+    <p class="f pill fine">Free. No ads, no tracking, nothing to buy.</p>
+  </div>
+
+  <p class="paint"><img src="pictures/paint_scroll.webp" width="430" height="190" alt="Scroll down to take him across."></p>
+
+  <div class="toy" id="toy">
+    <img class="foot" src="pictures/btn_foot.webp" width="531" height="191" alt="">
+    <img class="still" src="pictures/button_red.webp" width="660" height="937" alt="A big yellow crosswalk button with a round dome and a small display." fetchpriority="high">
+  </div>
+  <script>{ const toy = document.getElementById('toy'); toy.early = 0; toy.addEventListener('pointerdown', toy.wait = () => toy.early++) }</script>     <!-- whoever presses before everything is here has pressed too -->
+
+  <div class="talk start">
+    <p class="him f"><b class="vh">Otto, by text message: </b>On my way!</p>
+    <p class="her f"><b class="vh">Rhoda: </b>No hurry, honestly</p>
+  </div>
+</section>
+
+<div id="across">
+<div class="lane near" data-lane="bike"><i class="zebra"></i>
+  <noscript><img src="pictures/cargo_bike.webp" width="500" height="353" alt="" style="--x:38;--w:2.7"><img src="pictures/scooter.webp" width="457" height="343" alt="" style="--x:66;--w:2.3"></noscript></div>
+
+<!-- Between the Bikeway and the Highway. Noon, summer. -->
+<section class="scene" id="how" data-hour="noon" aria-labelledby="how-h">
+  <div class="sky" aria-hidden="true">
+    <i class="drift par" style="--p:30;top:16%"><img loading="lazy" src="pictures/cloud_a.webp" width="860" height="332" alt="" style="--w:4;--from:60;--t:140"></i>
+    <i class="drift par" style="--p:18;top:31%"><img loading="lazy" src="pictures/cloud_c.webp" width="760" height="306" alt="" style="--w:2.8;--from:37;--t:210"></i>
+    <i class="town par" style="--p:30"></i>
+    <i class="hills par" style="--p:14"></i>
+  </div>
+  <i class="pier" aria-hidden="true"></i><i class="deck" aria-hidden="true"></i>
+  <div class="yard" aria-hidden="true">
+    <img class="prop back wide" loading="lazy" src="pictures/house_round.webp" width="625" height="719" alt="" style="--r:-1.1;--w:3.1">
+    <img class="prop back wide" loading="lazy" src="pictures/tree_round_summer.webp" width="382" height="518" alt="" style="--r:2.2;--w:1.9">
+    <img class="prop widest" loading="lazy" src="pictures/hydrant.webp" width="219" height="222" alt="" style="--c:-.22;--w:.98;--y:-.2">
+  </div>
+  <div class="ground" aria-hidden="true"></div>
+  <div class="in">
+    <div class="top">
+      <div class="hung"><div class="f blue plate"><img src="pictures/up_bike.webp" width="192" height="191" alt="" loading="lazy"><p class="name">Bikeway</p><p>Faster bikes, longer baguettes.</p></div></div>
+      <div class="talk">
+        <p class="him f"><b class="vh">Otto: </b>Just at the crossing. Five minutes</p>
+      </div>
+    </div>
+    <div class="f sign head">
+      <h2 id="how-h">What you do</h2>
+      <p>Four things. One finger is enough, and the traffic does the rest.</p>
+    </div>
+    <div class="signs">
+    <ol class="beats">
+      <li class="beat b1">
+        <i class="post" aria-hidden="true"></i><div class="board"><div class="mast" aria-hidden="true"><img class="shape" loading="lazy" src="pictures/sg_round.webp" width="363" height="363" alt=""><img class="icon" loading="lazy" src="pictures/ic_hand.webp" width="159" height="193" alt=""></div>
+        <div class="f card say"><h3>Press</h3><p>Each press fills the signal a little. When the light turns green, something pulls up.</p></div></div>
+        <div class="show" aria-hidden="true"><picture><source media="(max-width: 900px)" srcset="pictures/button_red.webp" width="660" height="937"><img loading="lazy" src="pictures/button.webp" width="528" height="1070" alt="" style="--w:1.06"></picture></div>
+      </li>
+      <li class="beat b2">
+        <i class="post" aria-hidden="true"></i><div class="board"><div class="mast" aria-hidden="true"><img class="shape" loading="lazy" src="pictures/sg_diamond.webp" width="387" height="387" alt=""><img class="icon" loading="lazy" src="pictures/fx_exclaim.webp" width="62" height="130" alt=""></div>
+        <div class="f card say"><h3>Open</h3><p>Tap what is waiting. The driver gets a fright and the cargo falls out.</p></div></div>
+        <div class="show" aria-hidden="true"><img loading="lazy" src="pictures/taxi_open.webp" width="482" height="322" alt="" style="--w:2.35"></div>
+      </li>
+      <li class="beat b3">
+        <i class="post" aria-hidden="true"></i><div class="board"><div class="mast" aria-hidden="true"><img class="shape" loading="lazy" src="pictures/sg_square.webp" width="339" height="339" alt=""><img class="icon" loading="lazy" src="pictures/ic_lettuce.webp" width="198" height="184" alt=""></div>
+        <div class="f card say"><h3>Pick up</h3><p>Whatever lies on the road turns into lettuce. Lettuce pays for roadworks: more lanes, more traffic.</p></div></div>
+        <div class="show pile" aria-hidden="true"><img loading="lazy" src="pictures/traffic_cone.webp" width="174" height="190" alt=""><img loading="lazy" src="pictures/fuzzy_dice.webp" width="208" height="213" alt=""><img loading="lazy" src="pictures/baguette.webp" width="197" height="158" alt=""><img loading="lazy" src="pictures/coffee.webp" width="168" height="214" alt=""></div>
+      </li>
+      <li class="beat b4">
+        <i class="post" aria-hidden="true"></i><div class="board"><div class="mast" aria-hidden="true"><img class="shape" loading="lazy" src="pictures/sg_octagon.webp" width="347" height="347" alt=""><img class="icon" loading="lazy" src="pictures/ic_home.webp" width="197" height="191" alt=""></div>
+        <div class="f card say"><h3>Go back for it</h3><p>Otto has forgotten something. He goes home, starts over, and comes back better prepared. Nine times.</p></div></div>
+        <div class="show leaving" aria-hidden="true"><img loading="lazy" src="pictures/otto.webp" width="443" height="342" alt="" style="--w:1.75"><img class="thought" loading="lazy" src="pictures/item_bouquet_small.webp" width="156" height="179" alt=""></div>
+      </li>
+    </ol>
+    <div class="f card extra"><img class="bolt" loading="lazy" src="pictures/fr_bolt.webp" width="35" height="36" alt=""><img class="bolt" loading="lazy" src="pictures/fr_bolt.webp" width="35" height="36" alt="">
+      <p class="hands" aria-hidden="true"><img loading="lazy" src="pictures/ic_touch.webp" width="178" height="188" alt=""><img loading="lazy" src="pictures/ic_keys.webp" width="193" height="186" alt=""><img loading="lazy" src="pictures/ic_pad.webp" width="191" height="160" alt=""></p>
+      <p>By finger, by mouse and keys, <span>or with a controller.</span> <span>Pigeons use their beaks.</span></p></div>
+    </div>
+  </div>
+</section>
+
+<div class="lane" data-lane="road" aria-hidden="true"><i class="zebra"></i>
+  <noscript><img src="pictures/taxi.webp" width="482" height="323" alt="" loading="lazy" style="--x:34;--w:2.3"><img src="pictures/van.webp" width="494" height="353" alt="" loading="lazy" style="--x:68;--w:2.4"></noscript></div>
+
+<!-- Between the Highway and the Railway. Golden hour. -->
+<section class="scene" id="trailer" data-hour="gold" aria-labelledby="trailer-h">
+  <div class="sky" aria-hidden="true">
+    <img class="sun low par" loading="lazy" src="pictures/sun.webp" width="393" height="348" alt="" style="--p:60">
+    <i class="drift par" style="--p:30;top:16%"><img loading="lazy" src="pictures/cloud_a_gold.webp" width="860" height="332" alt="" style="--w:3.8;--from:6;--t:160"></i>
+    <i class="drift par" style="--p:20;top:8%"><img loading="lazy" src="pictures/cloud_b_gold.webp" width="486" height="236" alt="" style="--w:2.2;--from:52;--t:200"></i>
+    <i class="town par" style="--p:34"></i>
+    <i class="hills par" style="--p:16"></i>
+  </div>
+  <i class="pier" aria-hidden="true"></i><i class="deck" aria-hidden="true"></i>
+  <div class="yard" aria-hidden="true">
+    <img class="prop back wide" loading="lazy" src="pictures/cinema_gold.webp" width="760" height="790" alt="" style="--r:-.9;--w:4.1">
+    <img class="prop back wide" loading="lazy" src="pictures/tree_round_summer_gold.webp" width="382" height="518" alt="" style="--l:-1.6;--w:2.1">
+    <img class="prop tea" loading="lazy" src="pictures/mole_crew_tea.webp" width="205" height="239" alt="" style="--w:1.25;--y:-.5">
+    <img class="prop widest tub" loading="lazy" src="pictures/planter_gold.webp" width="270" height="216" alt="" style="--w:1.2;--y:-.3">
+  </div>
+  <div class="ground" aria-hidden="true"></div>
+  <div class="in">
+    <div class="top">
+      <div class="hung"><div class="f sign plate"><img src="pictures/up_road.webp" width="193" height="198" alt="" loading="lazy"><p class="name">Highway</p><p>Two lanes of pure progress.</p></div></div>
+      <div class="talk">
+        <p class="him f"><b class="vh">Otto: </b>Tiny delay. There’s a road here now?</p>
+        <p class="her f"><b class="vh">Rhoda: </b>Roads happen</p>
+      </div>
+    </div>
+    <div class="cinema">
+      <i class="post a" aria-hidden="true"></i><i class="post b" aria-hidden="true"></i>
+      <div class="f brown title"><h2 id="trailer-h">The trailer</h2><p>It moves a good deal faster than he does.</p></div>
+      <div class="bulbs">
+        <span class="bird pigeon-top" aria-hidden="true"><span class="pg"><img loading="lazy" src="pictures/pigeon_body.webp" width="155" height="121" alt=""><img class="nod" loading="lazy" src="pictures/pigeon_head.webp" width="110" height="102" alt=""></span></span>
+        <div class="screen">
+          <img loading="lazy" src="media/trailer-800.webp" srcset="media/trailer-800.webp 800w, media/trailer-1120.webp 1120w, media/trailer.jpg 1600w" sizes="(max-width: 900px) calc(86vw - 80px), min(76vw, 112svh)" width="1600" height="900" alt="">
+          <video id="film" controls playsinline preload="none" width="1280" height="720" src="media/trailer.mp4" aria-label="The trailer of There Was Traffic, a minute and a half. Music, and no spoken words."></video>
+          <button class="f key yellow big" id="filmplay" type="button" aria-label="Roll it: play the trailer, with music" hidden>Roll it</button>
+          <p class="f sign" id="filmnote" role="status" hidden><b>The trailer is on its way.</b> We sent it with a snail.</p>
+        </div>
+      </div>
+      <div class="posters">
+        <figure class="f card poster"><a class="zoom" href="media/shot-street.webp"><img loading="lazy" src="media/shot-street-800.webp" srcset="media/shot-street-480.webp 480w, media/shot-street-800.webp 800w, media/shot-street-1120.webp 1120w, media/shot-street.webp 1600w" sizes="(max-width: 520px) calc(86vw - 60px), (max-width: 900px) 40vw, min(37vw, 56svh)" width="1600" height="900" alt="The street early in the game: three lanes, a few queues, cargo lying on the road and Otto waiting beside the button."></a><figcaption><b>Minute fifteen.</b> Going well.</figcaption></figure>
+        <figure class="f card poster"><a class="zoom" href="media/shot-late.webp"><img loading="lazy" src="media/shot-late-800.webp" srcset="media/shot-late-480.webp 480w, media/shot-late-800.webp 800w, media/shot-late-1120.webp 1120w, media/shot-late.webp 1600w" sizes="(max-width: 520px) calc(86vw - 60px), (max-width: 900px) 40vw, min(37vw, 56svh)" width="1600" height="900" alt="The street late in the game: six lanes at night, packed with stacked vans, trams, boats, planes and rockets."></a><figcaption><b>Minute sixty.</b> Going very well.</figcaption></figure>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="lane" data-lane="rail" aria-hidden="true"><i class="zebra"></i>
+  <noscript><img src="pictures/steam_engine.webp" width="474" height="362" alt="" loading="lazy" style="--x:36;--w:2.6"><img src="pictures/mine_cart.webp" width="432" height="331" alt="" loading="lazy" style="--x:70;--w:2.4"></noscript></div>
+
+<!-- Between the Railway and the Waterway. Sunset, autumn. -->
+<section class="scene" id="lost" data-hour="sunset" aria-labelledby="lost-h">
+  <div class="sky" aria-hidden="true">
+    <i class="drift par" style="--p:34;top:9%"><img loading="lazy" src="pictures/cloud_a_sunset.webp" width="860" height="332" alt="" style="--w:4.2;--from:44;--t:150"></i>
+    <i class="drift par" style="--p:22;top:24%"><img loading="lazy" src="pictures/cloud_b_sunset.webp" width="486" height="236" alt="" style="--w:2.4;--from:14;--t:210"></i>
+    <i class="town par" style="--p:34"></i>
+    <i class="hills par" style="--p:16"></i>
+  </div>
+  <i class="pier" aria-hidden="true"></i><i class="deck" aria-hidden="true"></i>
+  <div class="yard" aria-hidden="true">
+    <img class="prop back wide" loading="lazy" src="pictures/clock_shop_sunset.webp" width="760" height="871" alt="" style="--r:-1.3;--w:3.6">
+    <img class="prop back" loading="lazy" src="pictures/tree_round_autumn_sunset.webp" width="386" height="519" alt="" style="--c:-.5;--w:2.1">
+    <img class="prop back wide" loading="lazy" src="pictures/tree_tall_autumn_sunset.webp" width="257" height="549" alt="" style="--r:2.2;--w:1.35">
+    <img class="prop widest" loading="lazy" src="pictures/lamp_post_sunset.webp" width="453" height="641" alt="" style="--l:-.55;--w:2.265;--y:-.92">
+    <img class="prop widest" loading="lazy" src="pictures/bus_stop_sunset.webp" width="477" height="538" alt="" style="--r:4.1;--w:2.35;--y:-.2">
+  </div>
+  <div class="fall leaves" aria-hidden="true"></div>
+  <div class="ground" aria-hidden="true"></div>
+  <div class="manhole" aria-hidden="true"><img loading="lazy" src="pictures/mole_hole.webp" width="217" height="93" alt=""><span><img loading="lazy" src="pictures/mole_mole.webp" width="268" height="244" alt=""></span><img class="rim" loading="lazy" src="pictures/mole_rim.webp" width="217" height="57" alt=""><img class="lid" loading="lazy" src="pictures/mole_cover.webp" width="170" height="101" alt=""></div>
+  <div class="in">
+    <div class="top">
+      <div class="hung"><div class="f brown plate"><img src="pictures/up_rail.webp" width="193" height="190" alt="" loading="lazy"><p class="name">Railway</p><p>Runs through the middle of everything.</p></div></div>
+      <div class="talk">
+        <p class="him f"><b class="vh">Otto: </b>Do you remember there being a railway</p>
+        <p class="her f"><b class="vh">Rhoda: </b>You’d think I’d have noticed</p>
+      </div>
+    </div>
+    <div class="found">
+      <div class="f paper story">
+        <h2 id="lost-h">Lost &amp; Found</h2>
+        <p>Thirty kinds of things fall out of passing vehicles. Each gets a label and a place on the shelf. Claim enough of one kind and it pays you back in Patience. Keep it: the Shell does not take lettuce.</p>
+        <p class="clerk"><img loading="lazy" src="pictures/raccoon_clerk.webp" width="200" height="258" alt="A raccoon in a blue cap."><span class="f her">I only look after things. Allegedly.</span></p>
+      </div>
+      <figure class="f dark shot tilt-r"><a class="zoom" href="media/shot-lost.webp"><img loading="lazy" src="media/shot-lost-800.webp" srcset="media/shot-lost-480.webp 480w, media/shot-lost-800.webp 800w, media/shot-lost-1120.webp 1120w, media/shot-lost.webp 1600w" sizes="(max-width: 900px) calc(86vw - 60px), min(43vw, 820px)" width="1600" height="900" alt="The Lost &amp; Found in the game: six cabinets, one for each lane, the last two still closed, and a luggage tag for the thing you point at."></a></figure>
+      <div class="shelf" id="shelf">
+        <ul class="things"></ul>
+        <div class="label f tag" aria-live="polite"><img class="loop" src="pictures/tag_loop.webp" width="86" height="269" alt="" loading="lazy"><img class="thing" src="pictures/baguette.webp" width="197" height="158" alt="" loading="lazy"><h3>Baguette</h3><p>One end is missing. Nobody saw anything.</p></div>
+      </div>
+      <details class="f brown allthings">
+        <summary>All thirty labels, to read</summary>
+        <dl>
+          <dt>Baguette</dt><dd>One end is missing. Nobody saw anything.</dd>
+          <dt>Bike Bell</dt><dd>Ding. That’s the whole item.</dd>
+          <dt>Newspaper</dt><dd>Headline: ROAD STILL THERE.</dd>
+          <dt>Lunchbox</dt><dd>Contains one olive. Somebody was looking forward to it.</dd>
+          <dt>Helmet</dt><dd>Fits a melon perfectly. Ask the melon.</dd>
+          <dt>Traffic Cone</dt><dd>Technically, you’re the one blocking the road now.</dd>
+          <dt>Fuzzy Dice</dt><dd>You rolled soft.</dd>
+          <dt>Spare Tire</dt><dd>It was spare. Now somebody’s walking.</dd>
+          <dt>Takeaway Coffee</dt><dd>Somebody called “Kriss” wants this back.</dd>
+          <dt>Air Freshener</dt><dd>Scent: New Snail.</dd>
+          <dt>Suitcase</dt><dd>Stickers from eleven places, all with better traffic.</dd>
+          <dt>Pocket Watch</dt><dd>Runs slow. We like it.</dd>
+          <dt>Conductor’s Whistle</dt><dd>Extremely loud. Nobody moved.</dd>
+          <dt>Lump of Coal</dt><dd>Either fuel or feedback.</dd>
+          <dt>Return Ticket</dt><dd>Valid yesterday.</dd>
+          <dt>Anchor</dt><dd>Explains the speed.</dd>
+          <dt>Rubber Duck</dt><dd>He’s the captain. Don’t make it weird.</dd>
+          <dt>Message in a Bottle</dt><dd>“Running late. Strong current. Start without me.”</dd>
+          <dt>Life Ring</dt><dd>A doughnut for emergencies.</dd>
+          <dt>Crab</dt><dd>Not cargo. This is just his stop.</dd>
+          <dt>Bag of Peanuts</dt><dd>Contains one (1) peanut.</dd>
+          <dt>Neck Pillow</dt><dd>Snails don’t have necks. He loves it.</dd>
+          <dt>Black Box</dt><dd>It’s orange. Don’t ask.</dd>
+          <dt>Pilot’s Hat</dt><dd>Confidence, in hat form.</dd>
+          <dt>Duty-Free Perfume</dt><dd>Notes of kerosene and hope.</dd>
+          <dt>Moon Rock</dt><dd>A rock with a very good story.</dd>
+          <dt>Space Helmet</dt><dd>Please breathe on the inside only.</dd>
+          <dt>Alien Parking Ticket</dt><dd>Issued 4,000 years ago. Still unpaid.</dd>
+          <dt>Jar of Stars</dt><dd>Don’t shake it. They were asleep.</dd>
+          <dt>Tiny Planet</dt><dd>Somebody lives there. They’re late too.</dd>
+        </dl>
+      </details>
+    </div>
+  </div>
+</section>
+
+<div class="lane" data-lane="water" aria-hidden="true"><i class="wave a"></i><i class="wave b"></i><i class="zebra"></i>
+  <noscript><img src="pictures/swan_boat.webp" width="488" height="372" alt="" loading="lazy" style="--x:38;--w:2.5"><img src="pictures/tugboat.webp" width="476" height="373" alt="" loading="lazy" style="--x:70;--w:2.4"></noscript></div>
+
+<!-- Between the Waterway and the Runway. Dusk. -->
+<section class="scene" id="flowers" data-hour="dusk" aria-labelledby="flowers-h">
+  <div class="sky" aria-hidden="true">
+    <i class="stars b"></i>
+    <i class="drift par" style="--p:34;top:15%"><img loading="lazy" src="pictures/cloud_c_dusk.webp" width="760" height="306" alt="" style="--w:3.6;--from:62;--t:170"></i>
+    <i class="town par" style="--p:34"></i>
+    <i class="hills par" style="--p:16"></i>
+  </div>
+  <i class="pier" aria-hidden="true"></i><i class="deck" aria-hidden="true"></i>
+  <div class="yard" aria-hidden="true">
+    <img class="prop back wide" loading="lazy" src="pictures/bookshop_dusk.webp" width="760" height="759" alt="" style="--r:-1.4;--w:3.7">
+    <img class="prop back wide" loading="lazy" src="pictures/tree_tall_spring_dusk.webp" width="259" height="556" alt="" style="--r:2.3;--w:1.4">
+    <img class="prop widest" loading="lazy" src="pictures/lamp_post_dusk.webp" width="483" height="673" alt="" style="--l:-.62;--w:2.415;--y:-.96">
+  </div>
+  <i class="fairy" aria-hidden="true"></i>
+  <div class="fall petals" aria-hidden="true"></div>
+  <div class="ground" aria-hidden="true"></div>
+  <div class="in">
+    <div class="top">
+      <div class="hung"><div class="f blue plate"><img src="pictures/up_water.webp" width="187" height="191" alt="" loading="lazy"><p class="name">Waterway</p><p>We flooded it on purpose.</p></div></div>
+      <div class="talk">
+        <p class="him f"><b class="vh">Otto: </b>How do you feel about boats</p>
+        <p class="her f"><b class="vh">Rhoda: </b>In general, or right now</p>
+      </div>
+    </div>
+    <div class="florist">
+      <div class="words">
+        <div class="f sign head"><h2 id="flowers-h">Mabel’s flowers</h2></div>
+        <div class="f card note">
+          <p>Mabel is a tortoise and has never once been late, or early. She offers three flowers. You choose one and pluck it: loves me, loves me not.</p>
+          <p>Every flower helps for good. Broccoli, technically a flower, adds 10% to all cargo. An odd number of petals means she loves him, and then it is 20%. So count first. That is the whole trick.</p>
+        </div>
+        <figure class="f brown shot tilt-l"><a class="zoom" href="media/shot-flowers.webp"><img loading="lazy" src="media/shot-flowers-800.webp" srcset="media/shot-flowers-480.webp 480w, media/shot-flowers-800.webp 800w, media/shot-flowers-1120.webp 1120w, media/shot-flowers.webp 1600w" sizes="(max-width: 900px) calc(86vw - 60px), min(43vw, 820px)" width="1600" height="900" alt="Mabel’s stall in the game at dusk: three flowers in pots to choose from, and Otto’s bouquet on the right."></a></figure>
+      </div>
+      <div class="stall">
+        <p class="f her mabel-says" id="mabel">Pick one, dear. Have a proper look first.</p>
+        <div class="cart" aria-hidden="true">
+          <img class="c-back" loading="lazy" src="pictures/cart_back.webp" width="980" height="864" alt=""><img class="c-mabel" loading="lazy" src="pictures/mabel_idle.webp" width="440" height="421" alt="">
+          <img class="c-f1" loading="lazy" src="pictures/tulip_bloom.webp" width="237" height="339" alt=""><img class="c-f2" loading="lazy" src="pictures/broccoli_bloom.webp" width="246" height="330" alt=""><img class="c-f3" loading="lazy" src="pictures/sunflower_bloom.webp" width="233" height="347" alt=""><img class="c-front" loading="lazy" src="pictures/cart_front.webp" width="980" height="864" alt="">
+        </div>
+        <div class="daisy" id="daisy"><img loading="lazy" src="pictures/daisy_pot.webp" width="250" height="631" alt="A daisy in a clay pot. The label on the pot says: free."></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="lane" data-lane="runway" aria-hidden="true"><i class="zebra"></i>
+  <noscript><img src="pictures/prop_plane.webp" width="496" height="331" alt="" loading="lazy" style="--x:36;--w:2.5"><img src="pictures/blimp.webp" width="499" height="361" alt="" loading="lazy" style="--x:70;--w:2.5"></noscript></div>
+
+<!-- Between the Runway and the Milky Way. Night, winter. -->
+<section class="scene" id="citations" data-hour="night" aria-labelledby="citations-h">
+  <div class="sky" aria-hidden="true">
+    <i class="stars a par" style="--p:20"></i><i class="stars b par" style="--p:34"></i>
+    <img class="moon par" loading="lazy" src="pictures/moon.webp" width="207" height="209" alt="" style="--p:60">
+    <i class="drift par" style="--p:30;top:20%"><img loading="lazy" src="pictures/cloud_b_night.webp" width="486" height="236" alt="" style="--w:3;--from:20;--t:200"></i>
+    <i class="town par" style="--p:34"></i>
+    <i class="hills par" style="--p:16"></i>
+  </div>
+  <i class="pier" aria-hidden="true"></i><i class="deck" aria-hidden="true"></i>
+  <div class="yard" aria-hidden="true">
+    <img class="prop back wide" loading="lazy" src="pictures/laundrette_night.webp" width="760" height="755" alt="" style="--r:-1;--w:3.7">
+    <img class="prop back wide" loading="lazy" src="pictures/tree_tall_winter_night.webp" width="260" height="555" alt="" style="--r:2.8;--w:1.35">
+    <img class="prop back widest" loading="lazy" src="pictures/tree_round_winter_night.webp" width="414" height="493" alt="" style="--l:-1.6;--w:2.1">
+    <i class="snowbank"></i>
+    <img class="prop" loading="lazy" src="pictures/parking_meter_night.webp" width="179" height="341" alt="" style="--c:.15;--w:.92;--y:-.36">
+    <img class="prop widest" loading="lazy" src="pictures/lamp_post_night.webp" width="489" height="680" alt="" style="--r:3.7;--w:2.445;--y:-1">
+  </div>
+  <div class="fall snow" aria-hidden="true"></div>
+  <div class="ground" aria-hidden="true"></div>
+  <div class="in">
+    <div class="top">
+      <div class="hung"><div class="f dark plate"><img src="pictures/up_runway.webp" width="196" height="195" alt="" loading="lazy"><p class="name">Runway</p><p>Please return your seats to the upright position.</p></div></div>
+      <div class="talk">
+        <p class="him f"><b class="vh">Otto: </b>If you can hear a plane, I’m right behind it</p>
+        <p class="her f"><b class="vh">Rhoda: </b>Ha. Same</p>
+      </div>
+    </div>
+    <div class="fines">
+      <div class="f blue parking">
+        <p class="bigp" aria-hidden="true">P</p>
+        <h2 id="citations-h">Citations</h2>
+        <p>You will be fined for loitering, for idling, for feeding the pigeons and, in the end, for jaywalking. There are twenty-two offences. Each one makes all cargo worth 2% more, for ever. The council has not thought this through.</p>
+      </div>
+      <figure class="f dark shot tilt-r"><a class="zoom" href="media/shot-citations.webp"><img loading="lazy" src="media/shot-citations-800.webp" srcset="media/shot-citations-480.webp 480w, media/shot-citations-800.webp 800w, media/shot-citations-1120.webp 1120w, media/shot-citations.webp 1600w" sizes="(max-width: 900px) calc(86vw - 60px), min(43vw, 820px)" width="1600" height="900" alt="The windscreen of a blue van in the game, covered in parking tickets. Twelve of twenty-two have been handed out."></a></figure>
+      <ul class="tickets">
+        <li class="ticket"><h3>Loitering</h3><p>100 presses.</p><img class="seal" loading="lazy" src="pictures/seal.webp" width="241" height="241" alt=""></li>
+        <li class="ticket"><h3>Idling</h3><p>Touch nothing for 60 seconds.</p><img class="seal" loading="lazy" src="pictures/seal.webp" width="241" height="241" alt=""></li>
+        <li class="ticket"><h3>Double Parking</h3><p>Open a stack of five.</p><img class="seal" loading="lazy" src="pictures/seal.webp" width="241" height="241" alt=""></li>
+        <li class="ticket"><h3>Possession of Salad</h3><p>Hold a quadrillion lettuce.</p><img class="seal" loading="lazy" src="pictures/seal.webp" width="241" height="241" alt=""></li>
+        <li class="ticket"><h3>Button Abuse</h3><p>10,000 presses, pigeons included.</p><img class="seal" loading="lazy" src="pictures/seal.webp" width="241" height="241" alt=""></li>
+        <li class="ticket"><h3>Jaywalking</h3><p>Cross the road.</p><img class="seal" loading="lazy" src="pictures/seal.webp" width="241" height="241" alt=""></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<div class="lane" data-lane="stars" aria-hidden="true"><i class="wave a"></i><i class="zebra"></i>
+  <noscript><img src="pictures/rocket.webp" width="500" height="315" alt="" loading="lazy" style="--x:36;--w:2.7"><img src="pictures/ufo.webp" width="499" height="306" alt="" loading="lazy" style="--x:70;--w:2.9"></noscript></div>
+
+<!-- Under the Milky Way. No hour in particular. -->
+<section class="scene" id="shell" data-hour="space" aria-labelledby="shell-h">
+  <div class="sky" aria-hidden="true">
+    <i class="stars a par" style="--p:20"></i><i class="stars b par" style="--p:44"></i>
+    <img class="orb o1 par" loading="lazy" src="pictures/planet_ring.webp" width="620" height="373" alt="" style="--p:80">
+    <img class="orb o2 par" loading="lazy" src="pictures/planet_mint.webp" width="337" height="337" alt="" style="--p:46">
+    <img class="orb o3 par" loading="lazy" src="pictures/planet_lilac.webp" width="237" height="237" alt="" style="--p:30">
+    <img class="comet" loading="lazy" src="pictures/comet.webp" width="520" height="159" alt="">
+    <div class="world par" style="--p:24"><img loading="lazy" src="pictures/shell_world.webp" width="1900" height="444" alt="">
+      <span class="bird" style="--x:-2.37;--y:2.12"><span class="pg"><img loading="lazy" src="pictures/pigeon_body.webp" width="155" height="121" alt=""><img class="nod" loading="lazy" src="pictures/pigeon_head.webp" width="110" height="102" alt=""></span></span>
+      <span class="bird" style="--x:-0.95;--y:2.4"><span class="pg"><img loading="lazy" src="pictures/pigeon_body.webp" width="155" height="121" alt=""><img class="nod" loading="lazy" src="pictures/pigeon_head.webp" width="110" height="102" alt=""></span></span>
+      <span class="bird back" style="--x:1.05;--y:2.38"><span class="pg"><img loading="lazy" src="pictures/pigeon_body.webp" width="155" height="121" alt=""><img class="nod" loading="lazy" src="pictures/pigeon_head.webp" width="110" height="102" alt=""></span></span>
+      <span class="bird" style="--x:2.55;--y:2.06"><span class="pg"><img loading="lazy" src="pictures/pigeon_body.webp" width="155" height="121" alt=""><img class="nod" loading="lazy" src="pictures/pigeon_head.webp" width="110" height="102" alt=""></span></span></div>
+  </div>
+  <i class="pier" aria-hidden="true"></i>
+  <div class="in">
+    <div class="top">
+      <div class="hung floats"><div class="f dark plate"><img src="pictures/up_stars.webp" width="196" height="193" alt="" loading="lazy"><p class="name">Milky Way</p><p>Council approved it. They did not look up.</p></div></div>
+      <div class="talk">
+        <p class="him f"><b class="vh">Otto: </b>You won’t believe what’s between us</p>
+        <p class="her f"><b class="vh">Rhoda: </b>Try me</p>
+        <p class="him f"><b class="vh">Otto: </b>The galaxy</p>
+        <p class="her f"><b class="vh">Rhoda: </b>…small world</p>
+      </div>
+    </div>
+    <div class="shellroom">
+      <div class="f dark story">
+        <h2 id="shell-h">The Shell</h2>
+        <p>Each time Otto goes back for something, he can spend his Patience on his shell. Thirty-two things fit along the spiral. Four of them are pigeons.</p>
+        <ul class="nodes">
+          <li><img loading="lazy" src="pictures/nd_pigeon.webp" width="193" height="175" alt=""><span><b>Pigeon</b> Presses the button for you. Fully qualified. Ask to see the hat.</span></li>
+          <li><img loading="lazy" src="pictures/nd_mole.webp" width="197" height="181" alt=""><span><b>Mole on the Inside</b> Opens vehicles from below. Nobody ever checks.</span></li>
+          <li><img loading="lazy" src="pictures/nd_carpool.webp" width="146" height="190" alt=""><span><b>Carpool</b> Good for the planet. Hard on the roof.</span></li>
+          <li><img loading="lazy" src="pictures/nd_sink.webp" width="196" height="193" alt=""><span><b>Sinkhole</b> The council is aware of the hole.</span></li>
+        </ul>
+      </div>
+      <figure class="f dark shot tilt-l"><a class="zoom" href="media/shot-shell.webp"><img loading="lazy" src="media/shot-shell-800.webp" srcset="media/shot-shell-480.webp 480w, media/shot-shell-800.webp 800w, media/shot-shell-1120.webp 1120w, media/shot-shell.webp 1600w" sizes="(max-width: 900px) calc(86vw - 60px), min(43vw, 820px)" width="1600" height="900" alt="The Shell in the game: a spiral with one round badge for each upgrade, and a card that explains the Sinkhole."></a></figure>
+    </div>
+  </div>
+</section>
+
+<i class="deck pave" aria-hidden="true"></i>
+
+<!-- The far pavement. Evening. -->
+<section class="scene" id="downloads" data-hour="evening" aria-labelledby="downloads-h" tabindex="-1">
+  <div class="sky" aria-hidden="true">
+    <i class="stars b"></i>
+    <i class="drift par widest" style="--p:34;top:12%"><img loading="lazy" src="pictures/cloud_a_evening.webp" width="860" height="332" alt="" style="--w:4;--from:58;--t:170"></i>
+    <i class="drift par" style="--p:20;top:30%"><img loading="lazy" src="pictures/cloud_b_evening.webp" width="486" height="236" alt="" style="--w:2.4;--from:12;--t:210"></i>
+    <i class="town par" style="--p:34"></i>
+    <i class="hills par" style="--p:16"></i>
+  </div>
+  <i class="pier" aria-hidden="true"></i>
+  <div class="yard" aria-hidden="true">
+    <img class="prop back wide bureau" loading="lazy" src="pictures/snail_mail_evening.webp" width="800" height="744" alt="" style="--r:-.7;--w:4.2">
+    <img class="prop back wide" loading="lazy" src="pictures/tree_round_spring_evening.webp" width="383" height="512" alt="" style="--l:-1.7;--w:2.1">
+    <img class="prop widest" loading="lazy" src="pictures/lamp_post_evening.webp" width="487" height="678" alt="" style="--r:3.7;--w:2.435;--y:-1">
+  </div>
+  <div class="ground" aria-hidden="true"></div>
+  <div class="in">
+    <div class="f sign head post-office">
+      <h2 id="downloads-h">Downloads, by snail mail</h2>
+      <p>The same game, to take home. It saves on your device and never asks who you are.</p>
+    </div>
+    <ul class="mail" id="mail">
+      <li class="f airmail letter first" data-os="web"><img class="postmark" loading="lazy" src="pictures/postmark.webp" width="507" height="271" alt=""><img class="stamp" loading="lazy" src="pictures/st_web.webp" width="220" height="249" alt=""><h3>Right here, in your browser</h3><p>Nothing to install. Your progress stays in this browser.</p><p class="go"><a class="f key yellow" href="./play/">Play now</a></p></li>
+      <li class="f airmail letter" data-os="mac"><img class="postmark" loading="lazy" src="pictures/postmark.webp" width="507" height="271" alt=""><img class="stamp" loading="lazy" src="pictures/st_mac.webp" width="220" height="249" alt=""><h3>macOS</h3><p>A .zip with the app inside, for Macs with an M1 chip or newer. macOS has not met us and will say no the first time. Then open System Settings, Privacy &amp; Security, and choose Open Anyway.</p><p class="go"><a class="f key white" href="https://github.com/nearbycoder/there-was-traffic/releases/latest/download/ThereWasTraffic-macOS.zip">Get the .zip<b class="vh"> for macOS</b></a></p></li>
+      <li class="f airmail letter" data-os="windows"><img class="postmark" loading="lazy" src="pictures/postmark.webp" width="507" height="271" alt=""><img class="stamp" loading="lazy" src="pictures/st_win.webp" width="220" height="249" alt=""><h3>Windows</h3><p>Unzip the whole folder and run the .exe in it. Windows may warn about an unknown publisher. <span class="nb">That is us.</span></p><p class="go"><a class="f key white" href="https://github.com/nearbycoder/there-was-traffic/releases/latest/download/ThereWasTraffic-Windows.zip">Get the .zip<b class="vh"> for Windows</b></a></p></li>
+      <li class="f airmail letter" data-os="linux"><img class="postmark" loading="lazy" src="pictures/postmark.webp" width="507" height="271" alt=""><img class="stamp" loading="lazy" src="pictures/st_linux.webp" width="220" height="249" alt=""><h3>Linux</h3><p>Unpack it, run it. <span class="nb">64-bit.</span> No warnings, just trust.</p><p class="go"><a class="f key white" href="https://github.com/nearbycoder/there-was-traffic/releases/latest/download/ThereWasTraffic-Linux.tar.gz">Get the .tar.gz<b class="vh"> for Linux</b></a></p></li>
+      <li class="f airmail letter" data-os="android"><img class="postmark" loading="lazy" src="pictures/postmark.webp" width="507" height="271" alt=""><img class="stamp" loading="lazy" src="pictures/st_android.webp" width="220" height="249" alt=""><h3>Android</h3><p>An .apk for Android 8 and later. It is not from the store, so your phone will ask you to allow “install unknown apps” first.</p><p class="go"><a class="f key white" href="https://github.com/nearbycoder/there-was-traffic/releases/latest/download/ThereWasTraffic-Android.apk">Get the .apk<b class="vh"> for Android</b></a></p></li>
+      <li class="f airmail letter" data-os="ios"><img class="postmark" loading="lazy" src="pictures/postmark.webp" width="507" height="271" alt=""><img class="stamp" loading="lazy" src="pictures/st_ios.webp" width="220" height="249" alt=""><h3>iPhone and iPad</h3><p>An .ipa without a signature, for people who know what to do with one. Everybody else: <a href="./play/">play in the browser</a> and add it to your Home Screen.</p><p class="go"><a class="f key white" href="https://github.com/nearbycoder/there-was-traffic/releases/latest/download/ThereWasTraffic-iOS-unsigned.ipa">Get the .ipa<b class="vh"> for iOS, unsigned</b></a></p></li>
+    </ul>
+    <div class="notes">
+    <p class="f pill also">Also in the bag: <a href="https://github.com/nearbycoder/there-was-traffic/releases/latest/download/ThereWasTraffic-Web.zip">the browser version</a>, to host yourself, and <a href="https://github.com/nearbycoder/there-was-traffic/releases/latest/download/ThereWasTraffic-Soundtrack.zip">the music</a>, for the next traffic jam.</p>
+    <p class="f pill set"><img loading="lazy" src="pictures/ic_gear.webp" width="193" height="198" alt=""><span>Phones take a controller, too, by Bluetooth. In the settings: a switch for the music, one for the sound effects, resolution, full screen, frame rate, text size, and a calm picture without shaking or flashes. <span class="nb">No switch for his speed.</span></span></p>
+    </div>
+    <ul class="phones" aria-label="The game on a phone">
+      <li><a class="zoom" href="media/phone-1.webp"><img loading="lazy" src="media/phone-1-360.webp" srcset="media/phone-1-180.webp 180w, media/phone-1-360.webp 360w, media/phone-1.webp 540w" sizes="(max-width: 860px) 104px, 140px" width="540" height="1170" alt="Title screen on a phone: the logo above the café, Otto beside the button."></a></li>
+      <li><a class="zoom" href="media/phone-2.webp"><img loading="lazy" src="media/phone-2-360.webp" srcset="media/phone-2-180.webp 180w, media/phone-2-360.webp 360w, media/phone-2.webp 540w" sizes="(max-width: 860px) 104px, 140px" width="540" height="1170" alt="The street on a phone, with several lanes open and upgrade cards along the bottom."></a></li>
+      <li><a class="zoom" href="media/phone-3.webp"><img loading="lazy" src="media/phone-3-360.webp" srcset="media/phone-3-180.webp 180w, media/phone-3-360.webp 360w, media/phone-3.webp 540w" sizes="(max-width: 860px) 104px, 140px" width="540" height="1170" alt="The Shell on a phone."></a></li>
+      <li><a class="zoom" href="media/phone-4.webp"><img loading="lazy" src="media/phone-4-360.webp" srcset="media/phone-4-180.webp 180w, media/phone-4-360.webp 360w, media/phone-4.webp 540w" sizes="(max-width: 860px) 104px, 140px" width="540" height="1170" alt="Mabel’s flower stall on a phone."></a></li>
+    </ul>
+  </div>
+</section>
+
+<i class="deck pave" aria-hidden="true"></i>
+
+<!-- The other side. A warm evening. -->
+<section class="scene cafe" id="there" data-hour="late" aria-labelledby="there-h">
+  <div class="sky" aria-hidden="true">
+    <i class="drift par" style="--p:34;top:14%"><img loading="lazy" src="pictures/cloud_c_evening.webp" width="760" height="306" alt="" style="--w:3.8;--from:14;--t:170"></i>
+    <i class="drift par" style="--p:20;top:26%"><img loading="lazy" src="pictures/cloud_a_evening.webp" width="860" height="332" alt="" style="--w:3;--from:70;--t:210"></i>
+    <i class="town par" style="--p:30"></i>
+    <i class="hills par" style="--p:14"></i>
+  </div>
+  <i class="pier" aria-hidden="true"></i>
+  <div class="yard" aria-hidden="true">
+    <img class="prop back wide" loading="lazy" src="pictures/house_round_evening.webp" width="625" height="719" alt="" style="--l:-1.5;--w:3.1">
+    <img class="prop back lento" loading="lazy" src="pictures/cafe_evening.webp" width="800" height="656" alt="">
+    <img class="prop back wide" loading="lazy" src="pictures/tree_round_spring_evening.webp" width="383" height="512" alt="" style="--r:2.4;--w:2.2">
+    <img class="prop back widest" loading="lazy" src="pictures/laundrette_evening.webp" width="789" height="784" alt="" style="--r:-1.6;--w:3.7">
+    <img class="prop signpost" loading="lazy" src="pictures/street_sign_evening.webp" width="290" height="414" alt="" style="--r:.5;--w:1.3;--y:-.4">
+  </div>
+  <i class="fairy" aria-hidden="true"></i>
+  <div class="fall petals" aria-hidden="true"></div>
+  <div class="ground" aria-hidden="true"></div>
+  <div class="in">
+    <div class="f sign head arrived" id="arrived">
+      <div class="both">
+        <p class="soon" aria-hidden="true"><b>Nearly there</b> Please do not rush him now.</p>
+        <div class="done"><h2 id="there-h">There</h2><p id="took">He made it. In the game it takes about an hour.</p></div>
+      </div>
+      <p class="keys"><a class="f key yellow big" href="./play/">Play in your browser</a> <a class="f key white" id="goback" href="#here">Go back for it</a></p>
+    </div>
+  </div>
+  <div class="table" id="table">
+    <img class="chairs" loading="lazy" src="pictures/cafe_chairs.webp" width="667" height="403" alt="A small round table outside the café, with two chairs.">
+    <noscript><img class="seated left" loading="lazy" src="pictures/otto_bare.webp" width="443" height="342" alt="Otto is sitting opposite her."></noscript>
+    <img class="seated" loading="lazy" src="pictures/rhoda.webp" width="449" height="346" alt="Rhoda, a blue-shelled snail, is waiting at the table.">
+    <img class="tabletop" loading="lazy" src="pictures/cafe_top.webp" width="583" height="624" alt="">
+    <div class="talk end">
+      <p class="him f"><b class="vh">Otto: </b>Sorry I’m late.<br>There was traffic.</p>
+      <p class="her f"><b class="vh">Rhoda: </b>I just got here.</p>
+    </div>
+  </div>
+</section>
+
+<div class="trail" aria-hidden="true"><div class="wet"><i></i></div></div>
+<div class="walk" id="walk" aria-hidden="true"><div class="otto" id="otto"><img src="pictures/otto_bare.webp" width="443" height="342" alt=""></div></div>
+</div>
+
+</main>
+
+<footer class="kerbside">
+  <i class="deck pave" aria-hidden="true"></i>
+  <div class="below">
+  <ul class="credits">
+    <li class="f sign"><img loading="lazy" src="pictures/otto_bare.webp" width="443" height="342" alt=""><span><b>Otto</b> as the one who was late</span></li>
+    <li class="f blue"><img loading="lazy" src="pictures/rhoda.webp" width="449" height="346" alt=""><span><b>Rhoda</b> as the other one</span></li>
+    <li class="f brown"><img loading="lazy" src="pictures/mabel_happy.webp" width="440" height="432" alt=""><span><b>Mabel</b> knew all along</span></li>
+    <li class="f brown"><img loading="lazy" src="pictures/pigeon.webp" width="164" height="164" alt=""><span><b>The pigeons</b> worked for crumbs. And coffee.</span></li>
+    <li class="f blue"><img loading="lazy" src="pictures/nd_right.webp" width="191" height="183" alt=""><span><b>The button</b> was connected</span></li>
+    <li class="f sign"><img loading="lazy" src="pictures/nd_mole.webp" width="197" height="181" alt=""><span><b>The moles</b> dug up what you paid for</span></li>
+    <li class="f sign"><img loading="lazy" src="pictures/ic_shell.webp" width="199" height="188" alt=""><span><b>No snail was hurried</b> in&nbsp;the making of this page</span></li>
+  </ul>
+  <p class="f card links"><b>Built by <a href="https://github.com/nearbycoder">nearbycoder</a>,</b> at a snail’s pace. <span><a href="https://github.com/nearbycoder/there-was-traffic">Source code</a> <a href="https://github.com/nearbycoder/there-was-traffic/releases">All downloads</a> <button class="stopper" type="button" hidden>Stop the traffic</button></span></p>
+  <div class="canteen" aria-hidden="true"><img class="hole" loading="lazy" src="pictures/burrow.webp" width="1426" height="448" alt=""><img class="m3" loading="lazy" src="pictures/mole_crew_sign.webp" width="237" height="236" alt=""><img class="m1" loading="lazy" src="pictures/mole_crew_tea.webp" width="205" height="239" alt=""><img class="m2" loading="lazy" src="pictures/mole_crew_drill.webp" width="234" height="242" alt=""><img class="m4" loading="lazy" src="pictures/pigeon.webp" width="164" height="164" alt=""></div>
+  </div>
+</footer>
+
+<nav class="hud" id="hud" aria-label="Shortcut">
+  <p class="f pill purse" id="purse" hidden><img src="pictures/ic_lettuce.webp" width="198" height="184" alt="Lettuce: "><b>0</b></p>
+  <a class="f key yellow" id="dash" href="./play/" hidden>Play</a>
+</nav>
+<p class="vh" id="news" role="status"></p>
+</body>
+</html>

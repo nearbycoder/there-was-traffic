@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>No such road: There Was Traffic</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#5aa9ec">
+<!-- This page answers for every address that does not exist, however deep, so it has to know where home is. -->
+<base id="home" href="/there-was-traffic/">
+<script>if (!location.pathname.startsWith('/there-was-traffic/')) document.getElementById('home').href = '/'</script>
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="icons/favicon-64.png" sizes="64x64" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="site.css">
+<style>
+  html { background: #cfc5bd }
+  .nowhere { min-height: 100svh; padding: 0 12px; display: flex; flex-direction: column; align-items: center; --g: calc(var(--u) * 1.2) }
+  .nowhere .sky { bottom: calc(var(--g) + var(--u) * 2 - 4px) }                                      /* 2px of it behind the road, or a line of light shows between the two */
+  .nowhere > .in { margin-bottom: calc(var(--u) * .75) !important }                                  /* nobody's hat disappears behind the sign */
+  .nowhere .hung { max-width: 100%; margin-top: calc(var(--u) * .5); padding-top: clamp(14px, 7svh, 90px) }
+  .nowhere .hung::before, .nowhere .hung::after { height: calc(clamp(14px, 7svh, 90px) + 14px) }
+  .nowhere .sign { max-width: 720px; text-align: center; padding: calc(26px * var(--k)) calc(40px * var(--k)) calc(30px * var(--k)) }
+  .nowhere h1 { font-size: clamp(31px, 2.6vw + 20px, 62px) }
+  .nowhere .sign p { margin-top: 8px; text-wrap: balance }
+  .nowhere .keys { margin-top: 18px !important }
+  #asked { overflow-wrap: anywhere }
+  .closed { position: relative; width: 100vw; height: calc(var(--u) * 2); margin-top: auto; background: left top / auto 100% repeat-x #6d7391; background-image: url(pictures/street_road.webp) }
+  .closed img { position: absolute; max-width: none; width: calc(var(--w) * var(--u)); left: calc(50% + var(--x) * var(--u)); bottom: calc(var(--y) * var(--u)) }
+  .closed .tea, .closed .sorry { left: min(50% + var(--x) * var(--u), 100% - var(--w) * var(--u) - 4px) }                 /* his cup and his sign stay in the window */
+  .curb { position: relative; width: 100vw; height: var(--g); margin-top: -2px; background: left top / auto 100% repeat-x url(pictures/pave_gold.webp) }
+  .curb > * { position: absolute; max-width: none }
+  .lost { left: calc(50% - var(--u) * 3.75); bottom: calc(var(--u) * .32); width: calc(var(--u) * 2.5) }
+  .huh { left: calc(50% - var(--u) * 1.6); bottom: calc(var(--u) * 2.1); width: calc(var(--u) * .5); transform-origin: 50% 100% }
+  @keyframes huh { 0%, 60%, 100% { transform: rotate(8deg) } 70% { transform: rotate(-10deg) translateY(-8%) } 80% { transform: rotate(14deg) } 90% { transform: rotate(4deg) } }
+  @media (prefers-reduced-motion: no-preference) { .huh { animation: huh 3.4s ease-in-out infinite } .drill { animation: drills .16s linear infinite } .tea { animation: sips 5s ease-in-out infinite; transform-origin: 50% 100% } }
+  @media (max-width: 520px) { .lost { left: 14px } .huh { left: calc(14px + var(--u) * 2.2) } }
+</style>
+</head>
+<body>
+<main class="scene near on nowhere" data-hour="gold">
+  <div class="sky" aria-hidden="true">
+    <i class="drift" style="top:30%"><img src="pictures/cloud_a_gold.webp" width="860" height="332" alt="" style="--w:3.8;--from:4;--t:160"></i>
+    <i class="drift" style="top:14%"><img src="pictures/cloud_b_gold.webp" width="486" height="236" alt="" style="--w:2.2;--from:74;--t:200"></i>
+    <i class="town" style="--p:0"></i>
+    <i class="hills" style="--p:0"></i>
+  </div>
+  <i class="deck" aria-hidden="true"></i>
+  <div class="in" style="margin:0">
+    <div class="hung"><div class="f sign">
+      <h1>This road does not exist</h1>
+      <p>We asked the moles. It was never on the plan, they say, and the hole was there before.</p>
+      <p id="asked" hidden></p>
+      <p class="keys"><a class="f key yellow big" href="./">Back to the street</a> <a class="f key white" href="./play/">Play the game</a></p>
+    </div></div>
+  </div>
+  <div class="closed" aria-hidden="true">
+    <img src="pictures/cone_small.webp" width="107" height="118" alt="" style="--w:.5;--x:-2.2;--y:.5">
+    <img src="pictures/sinkhole.webp" width="350" height="119" alt="" style="--w:3.1;--x:-1.05;--y:.92">
+    <img class="tea" src="pictures/mole_crew_tea.webp" width="205" height="239" alt="" style="--w:1.4;--x:2.5;--y:1.02">
+    <img class="drill" src="pictures/mole_crew_drill.webp" width="234" height="242" alt="" style="--w:1.6;--x:-3.1;--y:1.18">
+    <img src="pictures/barrier.webp" width="304" height="213" alt="" style="--w:2.1;--x:-.8;--y:-.16">
+    <img class="sorry" src="pictures/mole_crew_sign.webp" width="237" height="236" alt="" style="--w:1.62;--x:1.75;--y:.16">
+    <img src="pictures/cone_small.webp" width="107" height="118" alt="" style="--w:.56;--x:3.4;--y:.12">
+  </div>
+  <div class="curb">
+    <img class="lost" src="pictures/otto_bare.webp" width="443" height="342" alt="Otto the snail, who has taken a wrong turn.">
+    <img class="huh" src="pictures/fx_question.webp" width="92" height="147" alt="">
+  </div>
+</main>
+<script>
+  let asked = location.pathname; try { asked = decodeURI(asked) } catch { }                        // an address can be broken in more than one way
+  asked = asked.replace(/^\/there-was-traffic/, '').slice(0, 60)
+  if (asked.length > 1 && asked !== '/404.html') { const p = document.getElementById('asked'); p.textContent = `Nobody here has heard of ${asked}.`; p.hidden = false }
+</script>
+</body>
+</html>
