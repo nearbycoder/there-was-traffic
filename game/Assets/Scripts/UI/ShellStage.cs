@@ -28,6 +28,8 @@ sealed class ShellStage : VisualElement
     float drawn = -1, drawnGrown = -99, time, wind = 1, hush, swing; int passed, purse; bool relight;
 
     public float Zoom => zoom.X;
+    /// <summary>It hangs on a finger or on the mouse right now.</summary>
+    public bool Dragging => dragging;
     /// <summary>The player has moved the picture. It comes back by itself when something new appears.</summary>
     public bool Free { get; private set; }
 

@@ -43,6 +43,11 @@ public sealed class Street
     public bool Listening = true;
     /// <summary>What the player holds, for hints that name a button.</summary>
     public Grip Grip { get; private set; }
+    /// <summary>The mouse is on something that wants to be pressed, not picked up. And: it has picked something up in this frame, or opened something.</summary>
+    public bool Presses { get; private set; }
+    public bool Took { get; private set; }
+    /// <summary>How large the glove is that shows where the mouse is. 0: there is none.</summary>
+    public float Palm;
 
     public Street(Game game)
     {
@@ -177,31 +182,34 @@ public sealed class Street
 
     // ---- the player --------------------------------------------------------------------------
 
+    const float Hand = .56f, Slack = .12f;   // how far a finger picks things up; how far beside a vehicle the mouse may be
+
     void Reach(Finger f, float dt)
     {
         if (f.OnUi && (f.Began || !f.Down || f.Used)) { if (f.Began) f.Used = true; return; }
         if (f.Used && f.Down) return;
         bool near = f.Down || !f.Touch; if (!near && !f.Ended) return;
-        float slack = f.Touch ? .16f : .04f, reach = (f.Touch ? .56f : .42f) * (float)Game.Now.Reach;
+        // A glove picks up what its fingers touch, however large it is. What the player buys comes on top of that.
+        float slack = f.Touch ? .16f : Slack, reach = (f.Touch ? Hand : Mathf.Max(Hand, .9f * Palm)) + Hand * ((float)Game.Now.Reach - 1);
         if (f.Id == 0 || f.Down) { pointer = f.World; hovering = !f.Touch; }
 
         if (f.Began)
         {
-            if (Game.Truck != null && Life.HitTruck(f.World, slack)) { Game.CatchTruck(); f.Used = true; return; }
+            if (Game.Truck != null && Life.HitTruck(f.World, slack)) { Game.CatchTruck(); f.Used = Took = true; return; }
             if (Game.Cart != null && Life.HitCart(f.World)) { CartTapped?.Invoke(); f.Used = true; return; }
             if (Button.Hit(f.World)) { Press(f); return; }
         }
         // A press on the open road that moves on is a sweep. One that began on the button stays a press, wherever the thumb drifts.
         if (f.Pressing && f.OnRoad && (f.World - f.From).sqrMagnitude > .2f) f.Pressing = false;
         // Sweep up whatever the pointer passes over
-        Loot.Sweep(f.Last, f.World, reach, found); bool took = found.Count > 0;
+        Loot.Sweep(f.Last, f.World, reach, found); bool took = found.Count > 0; Took |= took;
         foreach (var d in found) if (d.C != null && !d.C.Taken) Game.Collect(d.C);
         if (f.Pressing) { if (f.Down) Hold(f, dt); return; }
 
         if (f.Began || (Game.Now.HoverOpens && (f.Down || !f.Touch) && f.Moved > .0001f))
         {
             var v = Rides.At(Game, f.World, slack * (float)Game.Now.Reach, View);
-            if (v != null) { Game.Open(v, f.Began ? OpenBy.Tap : OpenBy.Hover); if (f.Touch) Buzz.Play(Buzz.Kind.Tick); return; }
+            if (v != null) { Game.Open(v, f.Began ? OpenBy.Tap : OpenBy.Hover); Took = true; if (f.Touch) Buzz.Play(Buzz.Kind.Tick); return; }
             // An empty bit of road or pavement is as good as the button.
             if (f.Began && !took) Press(f, true);
         }
@@ -219,15 +227,16 @@ public sealed class Street
     public bool Holding => held > 0;
     public void Input(Hands hands, float dt)
     {
-        hovering = false; Grip = hands.Grip;
+        hovering = Took = false; Presses = true; Grip = hands.Grip;
         if (!Listening) return; if (Show.Finale.Running) { Show.Finale.Input(hands, dt); return; } if (Show.Blocking) return;
-        foreach (var f in hands.All) if (f.Id == 0 ? !hands.Steers : f.Down || f.Ended) { Reach(f, dt); if (f.Began && f.Pressing) hands.Pressed(); }
+        // A mouse that nobody uses is still somewhere. On a laptop with a touch screen it even jumps to every tap.
+        foreach (var f in hands.All) if (f.Id == 0 ? hands.Grip == Grip.Mouse : f.Down || f.Ended) { Reach(f, dt); if (f.Began && f.Pressing) hands.Pressed(); }
         if (hands.Steers) { Glove.Input(hands, dt); pointer = Glove.At; hovering = Glove.Busy; }
         if (hands.KeyBegan) { keyBeat = -.30f; Game.Press(PressBy.Hand); if (hands.Grip == Grip.Pad) Buzz.Play(Buzz.Kind.Tick); } else if (hands.KeyHeld) { keyBeat += dt; while (keyBeat > 0) { keyBeat -= 1 / 8f; held = .4f; Game.Press(PressBy.Hand); } }
 
-        Ride over = hands.Steers ? Glove.Aim : null; if (hovering && !hands.Steers) { var v = Rides.At(Game, pointer, .04f, View); over = v?.View as Ride; }
+        Ride over = hands.Steers ? Glove.Aim : null; if (hovering && !hands.Steers) { var v = Rides.At(Game, pointer, Slack * (float)Game.Now.Reach, View); over = v?.View as Ride; }
         for (int l = 0; l < 6; l++) for (int s = 0; s < 2; s++) foreach (var v in Game.Queue((Lane)l, (Side)s)) if (v.View is Ride r) { if (r == over && !r.Hover) { r.Squash.V += .8f; } r.Hover = r == over; }
-        Button.Hover = hovering && !hands.Steers && Button.Hit(pointer);
+        Button.Hover = hovering && !hands.Steers && Button.Hit(pointer); var mouse = hands.All[0]; Presses = mouse.Down ? mouse.Pressing && !mouse.OnRoad : Button.Hover || hovering && Game.Cart != null && Life.HitCart(pointer);
     }
 
     // ---- every frame -------------------------------------------------------------------------

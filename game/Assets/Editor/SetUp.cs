@@ -13,7 +13,7 @@ using UnityEngine.SceneManagement;
 /// </summary>
 public static class SetUp
 {
-    public const string Company = "Nearbycoder", Product = "There Was Traffic", Id = "com.nearbycoder.therewastraffic", Version = "1.0.0";
+    public const string Company = "Nearbycoder", Product = "There Was Traffic", Id = "com.nearbycoder.therewastraffic", Version = "1.0.1";
     const string Pipeline = "Assets/Settings/Street.asset", Renderer = "Assets/Settings/StreetRenderer.asset", Main = "Assets/Main.unity";
 
     [MenuItem("Tools/Set up project")]
@@ -41,8 +41,8 @@ public static class SetUp
 
     static void Phones()
     {
-        PlayerSettings.Android.bundleVersionCode = 1; PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64; PlayerSettings.Android.renderOutsideSafeArea = true; PlayerSettings.Android.startInFullscreen = true;
-        PlayerSettings.iOS.buildNumber = "1"; PlayerSettings.iOS.targetDevice = iOSTargetDevice.iPhoneAndiPad; PlayerSettings.iOS.requiresFullScreen = false; PlayerSettings.iOS.hideHomeButton = false; PlayerSettings.iOS.deferSystemGesturesMode = UnityEngine.iOS.SystemGestureDeferMode.None;
+        PlayerSettings.Android.bundleVersionCode = 2; PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64; PlayerSettings.Android.renderOutsideSafeArea = true; PlayerSettings.Android.startInFullscreen = true;
+        PlayerSettings.iOS.buildNumber = "2"; PlayerSettings.iOS.targetDevice = iOSTargetDevice.iPhoneAndiPad; PlayerSettings.iOS.requiresFullScreen = false; PlayerSettings.iOS.hideHomeButton = false; PlayerSettings.iOS.deferSystemGesturesMode = UnityEngine.iOS.SystemGestureDeferMode.None;
         PlayerSettings.statusBarHidden = true; PlayerSettings.accelerometerFrequency = 0;
         foreach (var t in new[] { NamedBuildTarget.Standalone, NamedBuildTarget.Android, NamedBuildTarget.iOS, NamedBuildTarget.WebGL }) { PlayerSettings.SetScriptingBackend(t, t == NamedBuildTarget.Standalone ? ScriptingImplementation.Mono2x : ScriptingImplementation.IL2CPP); PlayerSettings.SetManagedStrippingLevel(t, ManagedStrippingLevel.Medium); }
     }

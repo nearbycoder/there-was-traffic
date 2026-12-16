@@ -28,18 +28,20 @@ There is an ending. It takes a little over an hour to get across.
 | | Press | Open and collect | Buy | Menus |
 | --- | --- | --- | --- | --- |
 | Touch | Tap or hold the button | Tap, or drag across the road | Tap a sign, or hold it to buy more | Tap the round buttons |
-| Mouse | Click or hold the button | Click, or drag across the road | Click a sign, or hold it | Click the round buttons |
+| Mouse | Click or hold the button | Click a vehicle, then pass over the cargo | Click a sign, or hold it | Click the round buttons |
 | Keyboard | <kbd>Space</kbd>, or hold it | The arrow keys move a glove, <kbd>Tab</kbd> opens the nearest vehicle | <kbd>1</kbd> to <kbd>9</kbd> | <kbd>Shift</kbd> and an arrow key, <kbd>Esc</kbd> to leave |
 | Controller | <kbd>A</kbd>, or hold it | The left stick moves the glove, <kbd>X</kbd> or the right trigger opens the nearest vehicle | <kbd>LB</kbd> and <kbd>RB</kbd> choose a sign, <kbd>Y</kbd> buys it | The D-pad, <kbd>B</kbd> to leave |
 
 You can switch from one to the other at any moment. With a controller in your hands, the game shows its buttons wherever you need them, and every menu works without a pointer.
 
+The mouse pointer is a glove, too: it is open over the road, closes around whatever it picks up, and points at things you can press. If you like the arrow of your system better, the settings have it.
+
 The settings are behind the gear, <kbd>Esc</kbd> and the controller's Menu button. They have four pages:
 
 - **General:** less shaking, no flashes, vibration.
 - **Sound:** music and sound effects, each with a switch and a volume of its own.
-- **Display:** resolution, full screen, frame rate and the size of the interface. What there is to choose depends on the device.
-- **Controls:** all of the above with pictures, and the speed of the glove.
+- **Display:** resolution, full screen, frame rate, the size of the interface and the mouse pointer. What there is to choose depends on the device.
+- **Controls:** the table above with pictures, and how fast the arrow keys and the controller move the glove.
 
 The game saves by itself on the device or in the browser profile. Clearing the site's data removes the browser's save.
 

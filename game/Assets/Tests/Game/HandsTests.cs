@@ -9,12 +9,15 @@ public sealed class HandsTests : InputTestFixture
 {
     Hands hands; View view; Gamepad pad; Keyboard keys; Mouse mouse; Touchscreen glass;
 
-    public override void Setup() { base.Setup(); keys = InputSystem.AddDevice<Keyboard>(); mouse = InputSystem.AddDevice<Mouse>(); pad = InputSystem.AddDevice<Gamepad>(); glass = InputSystem.AddDevice<Touchscreen>(); view = new View(); hands = new Hands(); Step(); Step(); }
+    public override void Setup() { base.Setup(); keys = InputSystem.AddDevice<Keyboard>(); mouse = InputSystem.AddDevice<Mouse>(); pad = InputSystem.AddDevice<Gamepad>(); glass = InputSystem.AddDevice<Touchscreen>(); view = new View(); hands = new Hands { Focus = () => true }; Step(); Step(); }
 
-    public override void TearDown() { foreach (var camera in Object.FindObjectsByType<Camera>(FindObjectsSortMode.None)) Object.DestroyImmediate(camera.gameObject); Cursor.visible = true; base.TearDown(); }
+    public override void TearDown() { foreach (var camera in Object.FindObjectsByType<Camera>(FindObjectsSortMode.None)) Object.DestroyImmediate(camera.gameObject); base.TearDown(); }
 
     void Step() => hands.Step(view, 1 / 60f);
     void Frame() { InputSystem.Update(); Step(); }
+    void Point(float x, float y) { Move(mouse.position, new Vector2(x, y), new Vector2(20, 0)); Step(); }
+    /// <summary>Whether the glove and the arrow of the system show where the mouse is.</summary>
+    (bool Glove, bool Arrow) Who(float size = 1) => MouseGlove.Who(hands, size);
 
     [Test]
     public void TheGameFollowsWhateverIsUsed()
@@ -119,7 +122,7 @@ public sealed class HandsTests : InputTestFixture
     public void AStickThatLeansDoesNotKeepTheOthersAway()
     {
         Set(pad, "leftStick", new Vector2(.7f, 0)); Step(); Assert.AreEqual(Grip.Pad, hands.Grip); Assert.Greater(hands.Stick.x, .5f);
-        Move(mouse.position, new Vector2(200, 100), new Vector2(200, 100)); Step(); Assert.AreEqual(Grip.Mouse, hands.Grip); Assert.IsTrue(Cursor.visible); for (int i = 0; i < 9; i++) { Set(pad, "leftStick", new Vector2(.66f + .01f * i, .02f * i)); Step(); Assert.AreEqual(Grip.Mouse, hands.Grip); Assert.AreEqual(Vector2.zero, hands.Stick); }
+        Move(mouse.position, new Vector2(200, 100), new Vector2(200, 100)); Step(); Assert.AreEqual(Grip.Mouse, hands.Grip); for (int i = 0; i < 9; i++) { Set(pad, "leftStick", new Vector2(.66f + .01f * i, .02f * i)); Step(); Assert.AreEqual(Grip.Mouse, hands.Grip); Assert.AreEqual(Vector2.zero, hands.Stick); }
         // The arrow keys move the glove, not the thing on the sofa.
         Press(keys.downArrowKey); Step(); Assert.AreEqual(Grip.Keys, hands.Grip); Assert.AreEqual(new Vector2(0, -1), hands.Stick); Release(keys.downArrowKey); Step();
         Set(pad, "leftStick", new Vector2(0, .9f)); Step(); Assert.AreEqual(Grip.Pad, hands.Grip, "somebody takes it again"); Assert.Greater(hands.Stick.y, .9f);
@@ -130,14 +133,34 @@ public sealed class HandsTests : InputTestFixture
     [Test]
     public void TheFirstClickOfAHiddenMouseOnlyBringsItBack()
     {
-        Press(pad.buttonSouth); Step(); Release(pad.buttonSouth); Step(); Assert.IsFalse(Cursor.visible); Press(mouse.leftButton); Step(); Assert.AreEqual(Grip.Mouse, hands.Grip); Assert.IsTrue(hands.All[0].Began); Assert.IsTrue(hands.All[0].OnUi); Assert.IsTrue(Cursor.visible); Release(mouse.leftButton); Step(); Frame();
+        Press(pad.buttonSouth); Step(); Release(pad.buttonSouth); Step(); Assert.AreEqual((false, false), Who()); Press(mouse.leftButton); Step(); Assert.AreEqual(Grip.Mouse, hands.Grip); Assert.IsTrue(hands.All[0].Began); Assert.IsTrue(hands.All[0].OnUi); Assert.AreNotEqual((false, false), Who()); Release(mouse.leftButton); Step(); Frame();
         Press(mouse.leftButton); Step(); Assert.IsTrue(hands.All[0].Began); Assert.IsFalse(hands.All[0].OnUi);
+    }
+
+    /// <summary>Wherever the mouse is and whatever else is in use: never two of them, and only none while nobody uses a pointer.</summary>
+    [Test]
+    public void ThereIsAlwaysOnePointer()
+    {
+        float w = Screen.width, h = Screen.height; Assert.AreEqual((false, true), Who(), "nobody knows yet where it is"); Point(100, 100); Assert.AreEqual((true, false), Who()); Assert.AreEqual((false, true), Who(0), "somebody prefers the arrow");
+        foreach (var (x, y) in new[] { (-2f, 100f), (100f, -2f), (w + 2, 100f), (100f, h + 2) }) { Point(x, y); Assert.AreEqual((false, true), Who(), $"outside, at {x} {y}"); }
+        foreach (var (x, y) in new[] { (0f, 100f), (100f, 0f), (w, 100f), (100f, h), (w, h) }) { Point(x, y); Assert.AreEqual((true, false), Who(), $"on the edge, at {x} {y}"); }
+        hands.Focus = () => false; Step(); Assert.AreEqual((false, true), Who(), "another window is in front"); hands.Focus = () => true; Step(); Assert.AreEqual((true, false), Who());
+        Press(pad.buttonSouth); Step(); Release(pad.buttonSouth); Step(); Assert.AreEqual((false, false), Who(), "the controller has a glove of its own"); Assert.AreEqual((false, false), Who(0));
+        Point(200, 100); Assert.AreEqual((true, false), Who()); Press(keys.leftArrowKey); Step(); Release(keys.leftArrowKey); Step(); Assert.AreEqual((false, false), Who());
+        BeginTouch(1, new Vector2(50, 50)); Step(); EndTouch(1, new Vector2(50, 50)); Step(); Assert.AreEqual((false, true), Who(), "a finger needs no glove"); Point(260, 100); Assert.AreEqual((true, false), Who());
+    }
+
+    [Test]
+    public void TheGloveGoesOnFromWhereTheMouseWas()
+    {
+        Point(100, 100); Assert.IsNull(hands.Handed); Press(keys.leftArrowKey); Step(); Assert.AreEqual(view.ToWorld(new Vector2(100, 100)), hands.Handed); Step(); Assert.IsNull(hands.Handed, "only once"); Release(keys.leftArrowKey); Step();
+        Press(pad.buttonSouth); Step(); Assert.IsNull(hands.Handed, "from the keys to the controller"); Release(pad.buttonSouth); Step(); Point(-40, 100); Press(pad.buttonSouth); Step(); Assert.IsNull(hands.Handed, "the mouse was not in the picture"); Release(pad.buttonSouth); Step();
     }
 
     [Test]
     public void ANewGameBeginsWithWhatThePlayerHasInHisHands()
     {
-        hands = new Hands(Grip.Pad); Assert.IsTrue(hands.Steers); Assert.IsFalse(Cursor.visible); Step(); Step(); Assert.AreEqual(Grip.Pad, hands.Grip); hands = new Hands(); Assert.AreEqual(Grip.Mouse, hands.Grip); Assert.IsTrue(Cursor.visible);
+        hands = new Hands(Grip.Pad); Assert.IsTrue(hands.Steers); Assert.AreEqual((false, false), Who()); Step(); Step(); Assert.AreEqual(Grip.Pad, hands.Grip); hands = new Hands(); Assert.AreEqual(Grip.Mouse, hands.Grip); Assert.AreEqual((false, true), Who());
     }
 
     [Test]

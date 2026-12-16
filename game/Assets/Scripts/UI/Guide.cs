@@ -4,12 +4,15 @@ using UnityEngine.UIElements;
 
 namespace Traffic;
 
-/// <summary>A hand that shows a newcomer what to do next when nothing has happened for a moment. With a controller it is the button to press, or the stick to move.</summary>
+/// <summary>
+/// A hand that shows a newcomer what to do next when nothing has happened for a moment. Whoever does not play with the fingers sees the button to press instead, or what there is to
+/// move: there is a glove on the screen already, and nobody should have to wonder which of the two hands is theirs.
+/// </summary>
 public sealed class Guide
 {
     const float Wait = 2.8f;
     readonly Board board; public readonly VisualElement Root;
-    float since, shown, beat; double done; int lesson = -2; Vector2 at; bool placed; string picture = "ic_hand";
+    float since, shown, beat; double done; int lesson = -2; Vector2 at; bool placed, below; string picture = "ic_hand";
 
     public Guide(Board board) { this.board = board; Root = Ui.Pic("ic_hand", "guide"); Root.Visible(false); }
 
@@ -29,13 +32,14 @@ public sealed class Guide
     }
 
     /// <summary>The picture for this lesson, and whether it is something to push around instead of something to press.</summary>
-    (string Picture, bool Moves) Symbol => (board.App.Hands.Grip, lesson) switch { (Grip.Pad, <= 2) => ("pad_a", false), (Grip.Pad, _) => ("pad_ls", true), (Grip.Keys, 4) => ("key_arrows", true), _ => ("ic_hand", false) };
+    (string Picture, bool Moves) Symbol => (board.App.Hands.Grip, lesson) switch { (Grip.Pad, <= 2) => ("pad_a", false), (Grip.Pad, _) => ("pad_ls", true), (Grip.Keys, 4) => ("key_arrows", true), (Grip.Keys, _) => ("key_space", false), (Grip.Mouse, 4) => ("mouse_move", true), (Grip.Mouse, _) => ("mouse_click", false), _ => ("ic_hand", false) };
 
     /// <summary>A button bounces as if it were being pressed. A stick rocks to and fro.</summary>
     void Symbolic(float dt)
     {
-        beat += dt; bool moves = Symbol.Moves; float t = Mathf.Repeat(beat, 1.5f), tap = !moves && t < .70f ? MathF.Abs(MathF.Sin(t / .35f * Mathf.PI)) : 0, size = (board.Tall ? 58 : 66) * (1 - .14f * tap), sway = moves ? MathF.Sin(beat * 3.1f) * 9 : 0;
-        Root.style.width = Root.style.height = size; Root.style.opacity = shown; Root.style.left = at.x + size * .42f + sway; Root.style.top = at.y - size * 1.1f + 8 * tap;
+        // A mouse is narrow and a key is flat: they may be larger than a round button, and have to stay below the display of the crosswalk button.
+        beat += dt; bool moves = Symbol.Moves, round = board.App.Hands.Grip == Grip.Pad; float t = Mathf.Repeat(beat, 1.5f), tap = !moves && t < .70f ? MathF.Abs(MathF.Sin(t / .35f * Mathf.PI)) : 0, size = (board.Tall ? 58 : 66) * (round ? 1 : 1.3f) * (1 - .14f * tap), sway = moves ? MathF.Sin(beat * 3.1f) * 9 : 0;
+        Root.style.width = Root.style.height = size; Root.style.opacity = shown; Root.style.left = at.x + size * (below ? -.5f : round ? .42f : .46f) + sway; Root.style.top = at.y - size * (below ? .07f : round ? 1.1f : .84f) + 8 * tap;
     }
 
     /// <summary>What the lesson is about, as a point on the screen.</summary>
@@ -43,6 +47,7 @@ public sealed class Guide
     {
         // The glove shows by itself what opens a vehicle, and the ring what can be bought.
         var street = board.Street; var grip = board.App.Hands.Grip; if (grip == Grip.Pad && lesson is 3 or > 4 || grip == Grip.Keys && lesson is 3 or > 4) return null;
+        below = grip == Grip.Mouse && lesson > 4 && !board.Tall;   // the signs of a wide window hang at its edge: beside a price there is no room for a mouse, but below it there is
         switch (lesson)
         {
             case 0: case 1: case 2: return board.ToPanel(street.Button.Dome);
@@ -57,7 +62,7 @@ public sealed class Guide
                 // A little beside it, so that the thing itself can be seen.
                 return board.ToPanel(best == null ? street.Button.Dome : best.Middle + new Vector2(.16f, -.26f));
             }
-            default: { var price = board.Shop.Affordable; if (price == null) return null; var b = price.worldBound; return board.Root.WorldToLocal(new Vector2(b.xMax - b.width * .16f, b.center.y + b.height * .1f)); }
+            default: { var price = board.Shop.Affordable; if (price == null) return null; var b = price.worldBound; return board.Root.WorldToLocal(below ? new Vector2(b.center.x, b.yMax) : new Vector2(b.xMax - b.width * .16f, b.center.y + b.height * .1f)); }
         }
     }
 }

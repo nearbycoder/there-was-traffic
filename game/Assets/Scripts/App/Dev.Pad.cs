@@ -66,11 +66,17 @@ public sealed partial class Dev
             Photo($"{shots}/{name}.ppm");
         };
         if (!string.IsNullOrEmpty(orders)) Thumbs(orders);
-        foreach (var d in InputSystem.devices) Tell(d, "is here"); InputSystem.onDeviceChange += (d, change) => Tell(d, change.ToString()); Vector2 stick = default, look = default;
+        foreach (var d in InputSystem.devices) Tell(d, "is here"); InputSystem.onDeviceChange += (d, change) => Tell(d, change.ToString()); Vector2 stick = default, look = default, spot = default; string pointer = ""; float told = 0;
         for (; ; stick = A.Hands.Pad.Stick, look = A.Hands.Pad.Look)
         {
-            yield return null; if (A == null) continue; var p = A.Hands.Pad; var fresh = p.Fresh((PadKey)~0); if (fresh != 0) Debug.Log("[pad] " + fresh);
+            yield return null; if (A == null) continue; Pointer(); var p = A.Hands.Pad; var fresh = p.Fresh((PadKey)~0); if (fresh != 0) Debug.Log("[pad] " + fresh);
             if (p.Stick.magnitude > .8f != stick.magnitude > .8f) Debug.Log("[pad] stick " + p.Stick); if (p.Look.magnitude > .8f != look.magnitude > .8f) Debug.Log("[pad] right stick " + p.Look);
+        }
+        // Who shows where the mouse is, what the window says about itself, and where the game believes the mouse to be.
+        void Pointer()
+        {
+            var (glove, arrow) = MouseGlove.Who(A.Hands, A.Settings.Pointer); var at = A.Hands.All[0].Screen; string now = $"{(A.Board.Mouse.Here ? "glove" : glove ? "no glove because of the arrow" : arrow ? "arrow" : "nobody")}, {A.Hands.Grip}, window {(Application.isFocused ? "in front" : "behind")}, arrow {(UnityEngine.Cursor.visible ? "on" : "off")}";
+            if (now == pointer && (at == spot || Time.unscaledTime < told)) return; pointer = now; spot = at; told = Time.unscaledTime + .1f; Debug.Log($"[mouse] {Time.unscaledTime:0.00} at {at.x:0} {at.y:0} of {Screen.width} {Screen.height}: {now}");
         }
         // The simplest picture file there is: it needs no module of Unity that the game would not have otherwise.
         static void Photo(string path)
@@ -101,7 +107,8 @@ public sealed partial class Dev
 
     /// <summary>
     /// Works through orders like "a .1; wait .3; x+rt .2; stick 1 0 .5; look 0 -1 1; shot name; unplug". Buttons and sticks are let go after so many seconds.
-    /// Other things: "key Tab .1", "mouse .5 .9 .3" (moves there in so many seconds), "click .5 .9 1", "touch .5 .9 1", "sweep .3 .6 .7 .6 1".
+    /// Other things: "key Tab .1", "mouse .5 .9 .3" (moves there in so many seconds), "click .5 .9 1", "drag .3 .6 .7 .6 1" with the mouse,
+    /// "touch .5 .9 1", "sweep .3 .6 .7 .6 1" with a finger.
     /// </summary>
     public static string Thumbs(string orders)
     {
@@ -129,6 +136,7 @@ public sealed partial class Dev
                 case "mouse": { Vector2 from = pointer, to = Spot(N(1, .5f), N(2, .5f)); for (float t = 0, all = N(3, .2f); t < all; t += Time.unscaledDeltaTime) { Point(Vector2.Lerp(from, to, t / all), false); yield return null; } Point(to, false); yield return null; break; }
                 case "wheel": Point(pointer, false, N(1, -1)); yield return null; Point(pointer, false); break;
                 case "click": { var at = Spot(N(1, .5f), N(2, .5f)); Point(at, false); yield return null; Point(at, true); yield return new WaitForSecondsRealtime(N(3, .06f)); Point(at, false); yield return null; break; }
+                case "drag": { Vector2 from = Spot(N(1, 0), N(2, 0)), to = Spot(N(3, 0), N(4, 0)); Point(from, false); yield return null; Point(from, true); yield return null; for (float t = 0, all = N(5, .5f); t < all; t += Time.unscaledDeltaTime) { Point(Vector2.Lerp(from, to, t / all), true); yield return null; } Point(to, true); yield return new WaitForSecondsRealtime(N(6, 0)); Point(to, false); yield return null; break; }
                 case "touch": { var at = Spot(N(1, .5f), N(2, .5f)); pointer = at; Finger(at, TouchPhase.Began); yield return new WaitForSecondsRealtime(N(3, .06f)); Finger(at, TouchPhase.Ended); yield return null; break; }
                 case "sweep": { Vector2 from = Spot(N(1, 0), N(2, 0)), to = Spot(N(3, 0), N(4, 0)); pointer = from; Finger(from, TouchPhase.Began); yield return null; for (float t = 0, all = N(5, .5f); t < all; t += Time.unscaledDeltaTime) { Finger(Vector2.Lerp(from, to, t / all), TouchPhase.Moved); yield return null; } Finger(to, TouchPhase.Ended); yield return null; break; }
                 default: Hold(w[0]); yield return new WaitForSecondsRealtime(N(1, .06f)); Hold(""); yield return null; break;

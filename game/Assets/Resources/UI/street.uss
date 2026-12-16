@@ -24,6 +24,10 @@ Label { margin: 0; padding: 0; white-space: normal; }
 .ring-sign { position: absolute; left: -25px; top: -18px; width: 36px; height: 36px; }
 .tall .ring-sign, .low .ring-sign { left: -19px; top: -14px; width: 28px; height: 28px; }
 .veil { position: absolute; left: -200px; top: -200px; right: -200px; bottom: -200px; }
+/* The glove in the place of the mouse pointer. It turns and shrinks around the point that counts, and that one is where its box begins. */
+.mouse-glove, .mouse-hand { position: absolute; left: 0; top: 0; width: 1px; height: 1px; transform-origin: left top; }
+.mouse-pose, .mouse-shade { position: absolute; }
+.mouse-shade { -unity-background-image-tint-color: rgba(30, 14, 48, 0.30); }
 .glyph { position: absolute; display: none; width: 30px; height: 30px; }
 .pad .glyph { display: flex; } .pad .full .glyph { display: none; }
 .key-glyph { position: absolute; display: none; width: 38px; height: 30px; } .steers .key-glyph { display: flex; } .pad .key-glyph { display: none; }

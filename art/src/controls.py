@@ -207,6 +207,11 @@ def key_tab(): named("key_tab", "Tab")
 def key_esc(): named("key_esc", "Esc")
 
 
+def key_space():
+    """The long one at the bottom, with the sign for a space on it."""
+    a = icon("key_space"); a.wob *= .6; key(a, 0, .03, .96, .50, _fix(rrect(-.31, -.115, .62, .085, .02) | rrect(-.31, -.115, .085, .205, .02) | rrect(.225, -.115, .085, .205, .02)), .075, .12); a.save()
+
+
 # ---- fingers --------------------------------------------------------------------------------------
 def shape_of(T):
     """The outline of the glove, for the contour between it and what it touches."""
@@ -305,9 +310,10 @@ def melt(g, r):
 
 
 def glove():
-    """The hand of ic_hand, grown up: it wanders over the road, dives and grabs. Both poses share wrist, hem and cuff, so only the fingers move."""
+    """The hand of ic_hand, grown up: it wanders over the road, dives and grabs, and for the mouse it also points. All poses share wrist, hem and cuff, so only the
+    fingers move. The anchor "tip" is the end of the finger that points."""
     a = Art("glove", bg="asphalt", poses=True, outer=.060); W, S = "white", shadow("white", 1.6); T = lambda g: turn(move(g, 0, .075), 7)
-    for pose in ("open", "grab"):
+    for pose in ("open", "grab", "point"):
         with a.part(pose):
             c = poly([(-.235, -.33), (.260, -.33), (.315, -.565), (-.290, -.565)], [.03, .03, .075, .075]); a.add(T(c), "blue", shade=.05); a.mark(T(rrect(-.5, -.466, 1, .042, 0) & puff(c, -.012)), "#8fc0ff"); a.add(T(ell(.202, -.502, .040)), "gold", shade=.012, line=.020)
             if pose == "open":
@@ -316,6 +322,14 @@ def glove():
                      ([(.090, .07), (.130, .33), (.166, .548)], [.184, .190, .180]), ([(.225, .0), (.315, .200), (.394, .362)], [.178, .178, .170])]
                 a.add(T(melt(unary_union([palm] + [stroke(P, w) for P, w in F]), .013)), W, shade=.055); a.mark(T(stroke([(-.238, .015), (-.208, -.06), (-.228, -.135)], [.010, .026, .010])), S)
                 darts = ((-.130, .080, -.104, -.100), (.014, .080, .010, -.100), (.158, .080, .126, -.100))
+            elif pose == "point":
+                X = [(.056, .222, .204), (.216, .180, .196), (.350, .094, .176)]                                         # the three that stay in the fist: x, how far up, width
+                palm = blob([(-.225, -.33), (-.280, -.17), (-.280, -.03), (-.195, .10), (-.06, .18), (.14, .17), (.350, .07), (.380, -.07), (.316, -.22), (.245, -.33), (.0, -.35)])
+                finger = stroke([(-.128, -.12), (-.158, .22), (-.178, .565)], [.250, .212, .200]); thumb = stroke([(-.14, -.17), (-.300, -.105), (-.412, .000), (-.462, .112)], [.23, .208, .194, .180])
+                a.add(T(melt(unary_union([palm, thumb, finger] + [stroke([(x * .94, .0), (x, y)], w) for x, y, w in X]), .016)), W, shade=.055)
+                for x, y in ((-.048, .324), (.137, .278), (.294, .190)): a.mark(T(stroke([(x + .004, y + .09), (x, y - .08), (x * .97, y - .22)], [.062, .038, .014])), "ink")
+                for x, y, w in X: a.mark(T(stroke([(x * .95 - .052, y - .165), (x * .95, y - .139), (x * .95 + .052, y - .165)], [.012, .030, .012])), S)
+                darts = ((-.112, -.075, -.090, -.195), (.012, -.075, .010, -.195), (.136, -.075, .110, -.195)); a.anchor("tip", *T(Point(-.180, .665)).coords[0])
             else:
                 X = [(-.238, .190, .212), (-.076, .230, .208), (.090, .224, .206), (.250, .174, .196)]                    # knuckles: x, how far up, width
                 palm = blob([(-.225, -.33), (-.290, -.17), (-.325, .02), (-.28, .14), (-.06, .18), (.14, .17), (.325, .10), (.360, -.06), (.305, -.22), (.245, -.33), (.0, -.35)])
@@ -330,7 +344,7 @@ def glove():
 
 
 SMALL = [pad_a, pad_b, pad_x, pad_y, pad_lb, pad_rb, pad_lt, pad_rt, pad_ls, pad_rs, pad_dpad, pad_up, pad_right, pad_down, pad_left, pad_menu, pad_view,
-         ic_pad, ic_keys, ic_touch, mouse_click, mouse_move, key_arrows, key_up, key_right, key_down, key_left, key_tab, key_esc, touch_tap, touch_hold, touch_sweep]
+         ic_pad, ic_keys, ic_touch, mouse_click, mouse_move, key_arrows, key_up, key_right, key_down, key_left, key_tab, key_esc, key_space, touch_tap, touch_hold, touch_sweep]
 ALL = [*SMALL, pad_whole, glove]
 
 

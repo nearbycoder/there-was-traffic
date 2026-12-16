@@ -14,7 +14,7 @@ public sealed class SettingsTests
     [Test]
     public void ANewGameStartsWithEverythingOn()
     {
-        var set = new Settings(new Save()); Assert.IsTrue(set.MusicOn); Assert.IsTrue(set.SoundOn); Assert.Greater(set.Music, .3f); Assert.Greater(set.Sound, .3f); Assert.IsTrue(set.Buzzes); Assert.IsFalse(set.Calm); Assert.IsFalse(set.NoFlash); Assert.AreEqual(1, set.Size); Assert.AreEqual(1, set.Sharp); Assert.AreEqual(1, set.Part); Assert.AreEqual(1, set.Glove); Assert.AreEqual(0, set.Rate);
+        var set = new Settings(new Save()); Assert.IsTrue(set.MusicOn); Assert.IsTrue(set.SoundOn); Assert.Greater(set.Music, .3f); Assert.Greater(set.Sound, .3f); Assert.IsTrue(set.Buzzes); Assert.IsFalse(set.Calm); Assert.IsFalse(set.NoFlash); Assert.AreEqual(1, set.Size); Assert.AreEqual(1, set.Sharp); Assert.AreEqual(1, set.Part); Assert.AreEqual(1, set.Glove); Assert.AreEqual(1, set.Pointer); Assert.AreEqual(0, set.Rate);
     }
 
     [Test]
@@ -23,9 +23,9 @@ public sealed class SettingsTests
         var save = new Save(); var was = Thread.CurrentThread.CurrentCulture; Thread.CurrentThread.CurrentCulture = new CultureInfo("de-DE");
         try
         {
-            var set = new Settings(save) { MusicOn = false, Music = .35f, SoundOn = false, Sound = .6f, Calm = true, NoFlash = true, Buzzes = false, ShopFolded = true, Rate = -1, Sharp = .75f, Size = 1.2f, Part = .834f, Window = new Vector2Int(1600, 900), Glove = 1.4f, Told = 2 }; set = Again(set, save);
+            var set = new Settings(save) { MusicOn = false, Music = .35f, SoundOn = false, Sound = .6f, Calm = true, NoFlash = true, Buzzes = false, ShopFolded = true, Rate = -1, Sharp = .75f, Size = 1.2f, Part = .834f, Window = new Vector2Int(1600, 900), Glove = 1.4f, Pointer = 0, Told = 2 }; set = Again(set, save);
             Assert.IsFalse(set.MusicOn); Assert.AreEqual(.35f, set.Music, .001f); Assert.IsFalse(set.SoundOn); Assert.AreEqual(.6f, set.Sound, .001f); Assert.IsTrue(set.Calm); Assert.IsTrue(set.NoFlash); Assert.IsFalse(set.Buzzes); Assert.IsTrue(set.ShopFolded); Assert.AreEqual(-1, set.Rate);
-            Assert.AreEqual(.75f, set.Sharp, .001f); Assert.AreEqual(1.2f, set.Size, .001f); Assert.AreEqual(.834f, set.Part, .001f); Assert.AreEqual(new Vector2Int(1600, 900), set.Window); Assert.AreEqual(1.4f, set.Glove, .001f); Assert.AreEqual(2, set.Told);
+            Assert.AreEqual(.75f, set.Sharp, .001f); Assert.AreEqual(1.2f, set.Size, .001f); Assert.AreEqual(.834f, set.Part, .001f); Assert.AreEqual(new Vector2Int(1600, 900), set.Window); Assert.AreEqual(1.4f, set.Glove, .001f); Assert.AreEqual(0, set.Pointer); Assert.AreEqual(2, set.Told);
         }
         finally { Thread.CurrentThread.CurrentCulture = was; }
     }
@@ -52,8 +52,8 @@ public sealed class SettingsTests
     [Test]
     public void NonsenseInTheSaveDoesNoHarm()
     {
-        var save = new Save(); save.Extra["set.size"] = "enormous"; save.Extra["set.sharp"] = "0"; save.Extra["set.glove"] = "900"; save.Extra["set.music"] = ""; var set = new Settings(save);
-        Assert.AreEqual(1, set.Size); Assert.GreaterOrEqual(set.Sharp, .25f); Assert.LessOrEqual(set.Glove, 2); Assert.AreEqual(.7f, set.Music, .001f);
+        var save = new Save(); save.Extra["set.size"] = "enormous"; save.Extra["set.sharp"] = "0"; save.Extra["set.glove"] = "900"; save.Extra["set.pointer"] = "-7"; save.Extra["set.music"] = ""; var set = new Settings(save);
+        Assert.AreEqual(1, set.Size); Assert.GreaterOrEqual(set.Sharp, .25f); Assert.LessOrEqual(set.Glove, 2); Assert.GreaterOrEqual(set.Pointer, 0); Assert.AreEqual(.7f, set.Music, .001f);
     }
 
     [Test]

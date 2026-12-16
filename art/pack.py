@@ -33,7 +33,7 @@ anchor rubber_duck bottle life_ring crab peanuts neck_pillow black_box pilot_hat
 # Only in the interface, or in both places. Everything else is only in the street.
 UI_ONLY = ("ic_", "up_", "val_", "nd_", "stamp_", "fr_", "pad_", "key_", "mouse_", "touch_", "tag", "citation", "speech", "logo")
 UI_AND_STREET = ("ic_hand", "pad_x", "key_tab")
-UI_ALSO = set(CARGO) | {"mabel", "pigeon", "mole_crew", "taxi", "otto", "rhoda", "ic_lettuce", "ic_patience", "w_new", "w_bloom", "w_loves", "w_lovesnot"} | {f"fx_{n}" for n in "star spark heart petal leaf puff_a ring burst rays confetti_a confetti_b confetti_c note_a note_b zzz".split()} \
+UI_ALSO = set(CARGO) | {"glove", "mabel", "pigeon", "mole_crew", "taxi", "otto", "rhoda", "ic_lettuce", "ic_patience", "w_new", "w_bloom", "w_loves", "w_lovesnot"} | {f"fx_{n}" for n in "star spark heart petal leaf puff_a ring burst rays confetti_a confetti_b confetti_c note_a note_b zzz".split()} \
     | {f"item_{n}" for n in "bouquet_small bouquet_big glasses umbrella cake mitt mints".split()}
 # Flowers that are plucked in the interface come as separate parts: icons "daisy.stem", "daisy.petal", "daisy.centre". Where they go is in the street's record of the same drawing.
 FLOWERS = "daisy tulip sunflower rose forget_me_not dandelion cactus broccoli cauliflower flytrap plastic lavender bluebell water_lily".split()

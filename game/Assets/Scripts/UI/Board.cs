@@ -23,6 +23,8 @@ public sealed class Board
     public readonly Guide Guide;
     /// <summary>Goes from button to button when there is no pointer.</summary>
     public readonly Ring Ring;
+    /// <summary>The pointer, if somebody uses a mouse.</summary>
+    public readonly MouseGlove Mouse;
 
     /// <summary>In a browser the page tells how much room notches take: left, top, right, bottom, in pixels. And how many of those make an inch, for it may draw fewer than the display has.</summary>
     public static Vector4 Insets; public static float Dots;
@@ -59,7 +61,7 @@ public sealed class Board
         Deaf<NavigationMoveEvent>(all); Deaf<NavigationSubmitEvent>(all); Deaf<NavigationCancelEvent>(all);
         all.Add(Root = Ui.Box("root")); Fit();
         Root.Add(shade = Ui.Box("shade")); Root.Add(dusk = Ui.Box("shade")); Hud = new Hud(this); Shop = new Shop(this); Toasts = new Toasts(this);
-        Root.Add(Shop.Root); Root.Add(Hud.Root); Root.Add(Toasts.Root); Root.Add((Guide = new Guide(this)).Root); Root.Add((Curtain = new Curtain(this)).Root); Root.Add(veil = Ui.Box("veil").Solid()); Root.Add(Ring = new Ring(this)); Root.Add(Glitter = new Glitter()); veil.Visible(false);
+        Root.Add(Shop.Root); Root.Add(Hud.Root); Root.Add(Toasts.Root); Root.Add((Guide = new Guide(this)).Root); Root.Add((Curtain = new Curtain(this)).Root); Root.Add(veil = Ui.Box("veil").Solid()); Root.Add(Ring = new Ring(this)); Root.Add(Glitter = new Glitter()); veil.Visible(false); all.Add(Mouse = new MouseGlove(this));
         if (Game.InShell) Show(new ShellSheet());
         app.Hands.OverUi = Over;
     }
@@ -149,7 +151,7 @@ public sealed class Board
     {
         Fit(); Ui.Step(dt); bool near = crowded && (Street.View.Tall || !Street.Together); if (near != Near) { Near = near; Root.EnableInClassList("near", near); } Street.View.Near = near;
         if (closing != null && (closed += dt) > .26f) Finish();
-        Buttons(); Ring.Step(dt); Open?.Step(dt); Hud.Step(dt); Shop.Step(dt); Toasts.Step(dt); Guide.Step(dt); Curtain.Step(dt); Glitter.Calm = App.Settings.Calm; Glitter.Step(dt);
+        Buttons(); Ring.Step(dt); Open?.Step(dt); Hud.Step(dt); Shop.Step(dt); Toasts.Step(dt); Guide.Step(dt); Curtain.Step(dt); Glitter.Calm = App.Settings.Calm; Glitter.Step(dt); Mouse.Step(dt);
         // The street slides over when the shop comes in.
         var want = Curtain.Cover ?? Shop.Cover; cover = first ? want : Vector4.Lerp(want, cover, Mathf.Exp(-9 * dt)); float l = (Root.resolvedStyle.left) * Scale, r = Root.resolvedStyle.right * Scale, b = Root.resolvedStyle.bottom * Scale;
         var v = Street.View; v.CoverRight = cover.z > .5f ? cover.z * Scale + (float.IsNaN(r) ? 0 : r) : 0; v.CoverTop = cover.y > .5f ? cover.y * Scale : 0; v.CoverBottom = cover.w > .5f ? cover.w * Scale + (float.IsNaN(b) ? 0 : b) : 0;
@@ -165,6 +167,8 @@ public abstract class Sheet
     public virtual bool CanClose => true;
     /// <summary>It is on its way out by itself, and nothing should open in front of it.</summary>
     public virtual bool Leaving => false;
+    /// <summary>The mouse has got hold of the picture in it and moves it around.</summary>
+    public virtual bool Dragged => false;
     /// <summary>Makes everything, once.</summary>
     public abstract void Build();
     /// <summary>Fills in the current state. Called when it opens and whenever it should look again.</summary>

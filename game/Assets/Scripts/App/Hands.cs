@@ -25,7 +25,22 @@ public sealed class Hands
     static readonly Key[] yes = { Key.Space, Key.Enter, Key.NumpadEnter }, arrows = { Key.UpArrow, Key.DownArrow, Key.LeftArrow, Key.RightArrow };
     static readonly PadKey[] sides = { PadKey.Up, PadKey.Down, PadKey.Left, PadKey.Right };
     readonly Finger[] fingers = new Finger[Max + 1];
-    bool spentKeys = true, spentArrows = true, keys, steering, tabbed; Vector2Int walking; float next, nudged, typed = 9, tapped = 9, unused;
+    bool spentKeys = true, spentArrows = true, keys, steering, tabbed, met; Vector2Int walking; float next, nudged, late, typed = 9, tapped = 9, unused;
+
+    /// <summary>A phone or a tablet, made for fingers. Whoever connects a mouse gets a pointer from the system, and that one cannot be hidden.</summary>
+#if UNITY_WEBGL && !UNITY_EDITOR
+    [System.Runtime.InteropServices.DllImport("__Internal")] static extern int TrafficFingers();
+    public static readonly bool Fingers = Application.isMobilePlatform || TrafficFingers() > 0;   // an iPad says that it is a Mac
+#else
+    public static readonly bool Fingers = Application.isMobilePlatform;
+#endif
+
+    /// <summary>Somebody uses a mouse, and its pointer is in the picture. Only then can the game draw a pointer of its own.</summary>
+    public bool Over { get; private set; }
+    /// <summary>Where on the street that pointer was, in the one frame in which keys or a controller take over from the mouse. Their glove goes on from there.</summary>
+    public Vector2? Handed { get; private set; }
+    /// <summary>The window of the game is the one in front. While it is not, the game does not hear of the mouse.</summary>
+    public Func<bool> Focus = () => Arrow.InFront;
 
     /// <summary>Says whether the interface is in the way at a screen position.</summary>
     public Func<Vector2, bool> OverUi = _ => false;
@@ -62,7 +77,7 @@ public sealed class Hands
     public float LastInput { get; private set; }
 
     /// <param name="grip">what the player has been using until now</param>
-    public Hands(Grip grip = Grip.Mouse) { for (int i = 0; i <= Max; i++) fingers[i] = new Finger { Id = i, Touch = i > 0 }; Grip = grip == Grip.Mouse && Application.isMobilePlatform ? Grip.Touch : grip; Cursor.visible = !Steers; Meet(); }
+    public Hands(Grip grip = Grip.Mouse) { for (int i = 0; i <= Max; i++) fingers[i] = new Finger { Id = i, Touch = i > 0 }; Grip = grip == Grip.Mouse && Fingers ? Grip.Touch : grip; Meet(); }
 
     /// <summary>
     /// Android's Back key sits on a keyboard of its own, and down and up come in the same moment. A key notices something that short only if it has been asked before, so
@@ -98,8 +113,8 @@ public sealed class Hands
     {
         Pad.Step(); var was = Grip; bool touching = Touch(view, dt, out bool touched), pointing = Point(view, dt, touching), typing = Type(dt);
         // What has just been done counts more than what goes on: a stick that is held, or a hand that lies on the glass.
-        Grip = Pad.Pressed ? Grip.Pad : touched ? Grip.Touch : pointing ? Grip.Mouse : Pad.Used ? Grip.Pad : touching ? Grip.Touch : steering && !spentArrows || tabbed || typing && Learning && unused > Alone && KeyBegan ? Grip.Keys : typing && Grip == Grip.Pad || Pad.Lost && Grip == Grip.Pad ? Application.isMobilePlatform ? Grip.Touch : Grip.Mouse : Grip;
-        unused = pointing || touching ? 0 : unused + dt; if (Grip != was) { Cursor.visible = !Steers; nudged = 0; if (was == Grip.Pad) Pad.Leave(); } Walk(); if (KeyBegan || KeyHeld || Pad.Used) LastInput = Time.unscaledTime;
+        Grip = Pad.Pressed ? Grip.Pad : touched ? Grip.Touch : pointing ? Grip.Mouse : Pad.Used ? Grip.Pad : touching ? Grip.Touch : steering && !spentArrows || tabbed || typing && Learning && unused > Alone && KeyBegan ? Grip.Keys : typing && Grip == Grip.Pad || Pad.Lost && Grip == Grip.Pad ? Fingers ? Grip.Touch : Grip.Mouse : Grip;
+        unused = pointing || touching ? 0 : unused + dt; Handed = Over && Steers ? fingers[0].World : null; Over = Grip == Grip.Mouse && Near(fingers[0].Screen); if (Grip != was) { nudged = 0; if (was == Grip.Pad) Pad.Leave(); } Walk(); if (KeyBegan || KeyHeld || Pad.Used) LastInput = Time.unscaledTime;
     }
 
     // ---- mouse and fingers --------------------------------------------------------------------
@@ -123,11 +138,26 @@ public sealed class Hands
     bool Point(View view, float dt, bool touching)
     {
         var mouse = Mouse.current; var m = fingers[0]; m.Began = m.Ended = false; if (mouse == null || touching) { Press(m, false, dt); return false; }
-        var p = mouse.position.ReadValue(); float moved = (p - m.Screen).magnitude; if (moved > .7f && !Steers) LastInput = Time.unscaledTime;
-        bool real = mouse.delta.ReadValue().sqrMagnitude > 0; nudged = Mathf.Max(0, nudged - 60 * dt) + (real ? moved : 0);
+        var p = mouse.position.ReadValue(); float moved = (p - m.Screen).magnitude; met |= p != Vector2.zero; if (moved > .7f && !Steers) LastInput = Time.unscaledTime;
+        // The place may be known one frame before the movement.
+        bool real = mouse.delta.ReadValue().sqrMagnitude > 0; nudged = Mathf.Max(0, nudged - 60 * dt) + (real ? moved + late : 0); late = real ? 0 : moved;
         Move(m, p, view, false); Press(m, mouse.leftButton.isPressed || mouse.leftButton.wasPressedThisFrame, dt);
         return m.Began || mouse.rightButton.wasPressedThisFrame || mouse.scroll.ReadValue().sqrMagnitude > 0 || real && nudged > (Steers ? 14 : .7f);
     }
+
+    /// <summary>
+    /// Whether the pointer is in the picture, and the game hears of everything it does. The edges belong to it: on a Mac the uppermost row of a display is Screen.height. Before the mouse
+    /// has moved for the first time nobody knows where it is, and that looks like the corner.
+    /// </summary>
+    bool Near(Vector2 at) => met && at.x >= 0 && at.y >= 0 && at.x <= Screen.width && at.y <= Screen.height && Focus() && !Fingers;
+
+#if (UNITY_STANDALONE_OSX || UNITY_STANDALONE_WIN) && !UNITY_EDITOR
+    /// <summary>
+    /// What the mouse has done is collected before the game waits for the display to be ready for the next picture. Asked again afterwards, it is where the hand is now, and everything that
+    /// follows it lags behind less. Not while a button is held: the answer knows only real mice, and whoever plays from another computer would have to let go of it.
+    /// </summary>
+    [RuntimeInitializeOnLoadMethod] static void Follow() => InputSystem.onBeforeUpdate += () => { if (Arrow.InFront && !Arrow.Holds && Mouse.current is { added: true, enabled: true } m && !m.leftButton.isPressed) InputSystem.TrySyncDevice(m); };
+#endif
 
     void Move(Finger f, Vector2 screen, View view, bool jump)
     {

@@ -10,13 +10,15 @@ public sealed class SettingsSheet : Sheet
 {
     static readonly float[] parts = { .5f, .75f, 1 }, scales = { .85f, 1, 1.2f, 1.4f };
     static readonly string[] scaleNames = { "Small", "Normal", "Large", "Very large" };
+    static readonly float[] pointers = { 0, .75f, 1, 1.35f };
+    static readonly string[] pointerNames = { "Arrow", "Small glove", "Glove", "Large glove" };
     const string everywhere = "Lost\u00a0&\u00a0Found, Flowers, Citations, Go\u00a0back";
 
     /// <summary>The page that was open last.</summary>
     static int now;
 
     readonly List<VisualElement> tabs = new(), pages = new(), kinds = new(), lists = new(); readonly List<int> rates = new(), steps = new(); List<Vector2Int> sizes = new();
-    Settings set; ScrollView window; VisualElement strip, over, sure, keep, buzz, glove, asks, hush; Label records; Action look; int kind = -1, wanted; float wait, asked; bool full; Vector2Int size;
+    Settings set; ScrollView window; VisualElement strip, over, sure, keep, buzz, asks, hush; readonly VisualElement[] speeds = new VisualElement[2]; Label records; Action look; int kind = -1, wanted; float wait, asked; bool full; Vector2Int size;
 
     public override void Build()
     {
@@ -69,7 +71,9 @@ public sealed class SettingsSheet : Sheet
         if (Picture.Desktop) page.Add(Chooser("Resolution", null, () => sizes.Count, () => wanted, i => Name(sizes[i]), i => { wanted = i; wait = .6f; }));
         else page.Add(Chooser("Resolution", "Fewer points are easier on the battery", () => parts.Length, () => Near(parts, set.Sharp), i => Name(Part(parts[i])), i => { set.Sharp = parts[i]; set.Apply(Board.App); }));
         page.Add(Chooser("Frame rate", null, () => rates.Count, () => Mathf.Max(0, rates.IndexOf(rates.Contains(set.Rate) ? set.Rate : 0)), i => Picture.Name(rates[i]), i => { set.Rate = rates[i]; set.Apply(Board.App); }));
-        page.Add(Chooser("Interface", "Signs, texts and buttons", () => steps.Count, Step, i => scaleNames[steps[i]], i => set.Size = scales[steps[i]])); return page;
+        page.Add(Chooser("Interface", "Signs, texts and buttons", () => steps.Count, Step, i => scaleNames[steps[i]], i => set.Size = scales[steps[i]]));
+        // Phones and tablets draw the pointer themselves.
+        if (!Hands.Fingers) page.Add(Chooser("Mouse pointer", null, () => pointers.Length, () => Near(pointers, set.Pointer), i => pointerNames[i], i => set.Pointer = pointers[i])); return page;
         int Step() { int want = Near(scales, set.Size), best = 0; for (int i = 0; i < steps.Count; i++) if (steps[i] <= want) best = i; return best; }
     }
 
@@ -89,8 +93,9 @@ public sealed class SettingsSheet : Sheet
             Ui.Pic("pad_whole", "pads-whole"),
             Ui.Box("pads-side", Act("Press the button.\nHold to keep pressing", "pad_a"), Act("Open the nearest vehicle", "pad_x"), Act("Buy the sign.\nHold for more", "pad_y"), Act("Back", "pad_b")),
             Ui.Box("pads-side", Act("Move the glove.\nIt picks things up", "pad_ls"), Act("Choose a sign", "pad_lb", "pad_rb"), Act(everywhere, "pad_dpad"), Act("Settings", "pad_menu"))));
-        page.Add(glove = Slider("Speed of the glove", () => Mathf.Log(set.Glove, 2) / 2 + .5f, v => { set.Glove = Mathf.Pow(2, (v - .5f) * 2); set.Apply(Board.App); }, null)); return page;
+        page.Add(speeds[0] = Speed("Speed of the arrow keys")); page.Add(speeds[1] = Speed("Speed of the glove")); return page;
 
+        VisualElement Speed(string name) => Slider(name, () => Mathf.Log(set.Glove, 2) / 2 + .5f, v => { set.Glove = Mathf.Pow(2, (v - .5f) * 2); set.Apply(Board.App); look(); }, null);
         void Kind(string icon, string name, VisualElement list)
         {
             int at = kinds.Count; var tab = Ui.Button("fr_white", "kind", () => Pick(at), Ui.Pic(icon, "kind-icon"), Ui.Text(name, "h kind-name")); ((Stop)tab.userData).Look = on => { if (on) Pick(at); };
@@ -100,7 +105,7 @@ public sealed class SettingsSheet : Sheet
 
     void Pick(int to)
     {
-        kind = to; for (int i = 0; i < kinds.Count; i++) { lists[i].Visible(i == to); kinds[i].EnableInClassList("on", i == to); kinds[i].Frame(i == to ? "fr_yellow" : "fr_white"); } glove.Visible(to > 0);
+        kind = to; for (int i = 0; i < kinds.Count; i++) { lists[i].Visible(i == to); kinds[i].EnableInClassList("on", i == to); kinds[i].Frame(i == to ? "fr_yellow" : "fr_white"); } for (int i = 0; i < 2; i++) speeds[i].Visible(to == i + 1);
     }
 
     // ---- what they are made of ----------------------------------------------------------------------

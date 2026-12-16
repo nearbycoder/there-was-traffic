@@ -25,7 +25,8 @@ public sealed class Glove
     public Glove(Street street) { this.street = street; art = Atlas.Get("glove"); padSign = Atlas.Get("pad_x"); keySign = Atlas.Get("key_tab"); }
 
     View View => street.View; Game Game => street.Game;
-    float Scale => .74f * Mathf.Lerp(1, View.Size, .55f);
+    /// <summary>How large it is on the street. A wide street does not make it as small as everything else.</summary>
+    public float Scale => .74f * Mathf.Lerp(1, View.Size, .55f);
     /// <summary>It stays in the picture, and does not go further than the kerb on the other side. There is nothing to pick up in front of the café.</summary>
     Vector2 Keep(Vector2 p) { float m = .40f * Scale; return new(Mathf.Clamp(p.x, View.FreeLeft + m, View.FreeRight - m), Mathf.Clamp(p.y, View.FreeBottom + m, Mathf.Max(View.FreeBottom + 2 * m, Mathf.Min(View.FreeTop - 1.6f * m, street.Town.CafeY + .2f)))); }
 
@@ -33,6 +34,8 @@ public sealed class Glove
     public void Input(Hands hands, float dt)
     {
         wanted = true; pad = hands.Grip == Grip.Pad; if (!placed) { placed = true; At = new Vector2(1.9f * View.Size, street.Town.Y(0) + .6f); }
+        // The pointer of the mouse is a glove as well, and it should look like one and the same. Only the button is no place to begin: the glove would hide its display.
+        if (hands.Handed is { } there && !street.Button.Hit(there, .4f * Scale)) { At = Keep(there); speed = Vector2.zero; diving = 0; size = new(1); }
         // Gentle for small movements of the stick, quick for big ones. A wide street is crossed as fast as a narrow one.
         float tilt = hands.Stick.magnitude; if (tilt < .1f) tilt = 0; var way = tilt > 0 ? hands.Stick / tilt : Vector2.zero; var want = way * (Mathf.Pow(tilt, 1.7f) * (4.5f + .62f * (View.FreeRight - View.FreeLeft)) * Speed);
         // A key is either down or not: there it gathers speed, so that a short tap is a small step.

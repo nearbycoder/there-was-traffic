@@ -57,7 +57,12 @@ game.Opened += (vehicle, by, cargo) => …;  game.LaneOpened += …;  game.Found
 
 - Fingers and the mouse have a place on the screen. They go straight to the street or to the interface.
 - A controller and the arrow keys have none. For them there is a **`Glove`** on the street, which picks up what it passes and always knows the nearest vehicle, and in the menus a **`Ring`** that goes from button to button.
+- **`MouseGlove`** draws the mouse pointer, because the arrow of the system gets lost in all that traffic. `Street.Presses` and `Street.Took` tell it whether to point, to stay open or to close. The point that counts is the middle of the palm or the tip of the finger, and everything else about the glove moves around it. In return it says how large it is (`Street.Palm`), because whatever its fingers touch is picked up.
 - **`Pad`** is the controller. Whatever make it is, its buttons are called A, B, X and Y here. It also sorts out those that Unity only knows as a joystick, which happens on Linux and in some browsers. With several of them, the one in use stays in use until somebody presses something on another.
+
+Whoever uses a mouse must always see exactly one pointer, and `MouseGlove.Who` decides which. The glove needs `Hands.Over`: the game has to be in front and to know where the mouse is. Otherwise, outside the window, behind another program or on a tablet, it is the arrow of the system. What is really on the screen only the system can tell. A Mac shows its arrow over the Dock although the game has hidden it, Windows does so until the first click, and on Linux the game never hears that the mouse has left the window. `Arrow` asks for all of that.
+
+A pointer that the game draws always lags a little behind the hand. `Hands.Follow` therefore asks for the place of the mouse once more right before each frame, which saves about 5 ms, and up to 15 in bad moments.
 
 This is a game in which people hammer on one button. `Hands.Open` therefore lets a menu that comes up in the middle of that wait until the hand has rested for a moment, so that nobody picks a flower or ends a run by accident.
 
@@ -102,5 +107,5 @@ Everything runs without opening a window.
 
 - **`Dev`** (editor, and builds with `TWT_DEV`) puts the game into any state: `Dev.State(lanes, run, vehicles, cargo, "pigeon1:1,…")`. In a test build for the browser the page can give the same orders through `game.SendMessage('Dev', 'Do', 'state 6 9 60')`.
 - **`Dev.Robot(speed)`** plays the whole game from the first press to the credits, through every screen, and keeps a diary of anything that does not work. `Dev.Robot(speed, true)` does the same with nothing but a controller in its hands.
-- **`Dev.Thumbs("a .1; stick 1 0 .5; x+rt .2")`** pretends to be that controller, and also a keyboard, a mouse and a finger: `key Tab .1`, `click .5 .9`, `sweep .3 .6 .7 .6 1`. `rest .3 0` is a controller that has seen better days: its stick stays there when nobody touches it.
+- **`Dev.Thumbs("a .1; stick 1 0 .5; x+rt .2")`** pretends to be that controller, and also a keyboard, a mouse and a finger: `key Tab .1`, `click .5 .9`, `drag .3 .6 .7 .6 1`, `sweep .3 .6 .7 .6 1`. `rest .3 0` is a controller that has seen better days: its stick stays there when nobody touches it.
 - **`Film.Shoot("Mayhem")`** films a scene picture by picture with its sound, at a steady sixty a second however long a picture takes. The scenes keep time with the tune, and `art/trailer.py` cuts them together.

@@ -35,7 +35,9 @@ public sealed class Settings
     /// <summary>The window, for the way back from full screen.</summary>
     public Vector2Int Window { get => new((int)Get("window.w", 0), (int)Get("window.h", 0)); set { Set("window.w", value.x); Set("window.h", value.y); } }
 
-    /// <summary>How fast the glove moves, 1 being normal.</summary>
+    /// <summary>How large the glove is that takes the place of the mouse pointer, 1 being normal. 0: the arrow of the system stays.</summary>
+    public float Pointer { get => Mathf.Clamp(Get("pointer", 1), 0, 2); set => Set("pointer", value); }
+    /// <summary>How fast the glove of the controller and the arrow keys moves, 1 being normal.</summary>
     public float Glove { get => Mathf.Clamp(Get("glove", 1), .3f, 2); set => Set("glove", value); }
     /// <summary>How often the buttons of the controller have been explained.</summary>
     public int Told { get => (int)Get("told", 0); set => Set("told", value); }

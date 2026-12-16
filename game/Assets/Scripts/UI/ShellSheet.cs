@@ -16,6 +16,7 @@ public sealed class ShellSheet : Sheet
 
     public override bool CanClose => !Game.InShell;
     public override bool Leaving => leaving;
+    public override bool Dragged => stage.Dragging;
 
     /// <summary>How bright a light may be. Less for people who don't like flashes.</summary>
     float Glare => Board.App.Settings.NoFlash ? .35f : .95f;
