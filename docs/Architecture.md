@@ -91,6 +91,11 @@ A few things that took a while to find out, so that nobody has to find them out 
 - **Full screen** is the browser's decision, and it only listens right after a click or a key. `Picture` takes back a wish that was refused; otherwise it would come true with some later click. The page asks for the <kbd>Esc</kbd> key, so that it opens the settings here, too. Holding it ends full screen.
 - The data file is unpacked by the page, so the game needs no special server settings and works on GitHub Pages.
 
+## The iPhone version
+
+- **The first seconds.** The launch screen goes away as soon as the app has a window, and Unity 7 opens one before it loads the game. Until the first picture there was only black. `Plugins/iOS/Cover.mm` puts the same launch screen on top of the window, and `Picture` takes it away once the street is there. There are two windows, by the way, and the second one is in front.
+- **Frame rate.** Unity 7 ends the app if somebody asks for one before the first picture, so `Picture` waits.
+
 ## Testing
 
 Everything runs without opening a window.

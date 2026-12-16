@@ -20,6 +20,11 @@ public static class Picture
     public static bool CanFill => !Application.isMobilePlatform;
     static void TrafficStay() { }
 #endif
+#if UNITY_IOS && !UNITY_EDITOR
+    [System.Runtime.InteropServices.DllImport("__Internal")] static extern void TrafficShow();
+#else
+    static void TrafficShow() { }
+#endif
 
     static readonly Vector2Int[] usual =
     {
@@ -127,6 +132,7 @@ public static class Picture
         if (settle > 0 && (settle -= Time.unscaledDeltaTime) <= 0) Show();
         // A browser that says no would do it with the next click instead, whatever that one is meant for. So the wish is taken back.
         if (hoping > 0 && (hoping -= Time.unscaledDeltaTime) <= 0 && !Screen.fullScreen) { Screen.fullScreen = false; TrafficStay(); }
+        if (frames == 4) TrafficShow();   // an iPhone keeps its launch screen on top until now
         if (++frames % 64 == 0) { wide = 0; if (Hertz != hertz) { hertz = Hertz; rate = Unset; renewed = true; } }   // the window may have been moved to another display
         if (frames < 4 || wish == null) return; if (ours) Watch();
         if (!renewed) return; renewed = false;

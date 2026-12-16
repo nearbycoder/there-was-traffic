@@ -28,6 +28,7 @@ for kind in "ios iphoneos phone/Payload" "ios-simulator iphonesimulator simulato
   read -r folder sdk to <<< "$kind"
   player=$(ls -d "$from/xcode-$folder/Build/Products/Release-$sdk/"*.app); inside="$work/$to/$(basename "$player")"
   copy "$player" "$inside"; test ! -e "$inside/embedded.mobileprovision"
+  [[ "$sdk" != iphonesimulator ]] || codesign --verify --deep --strict "$inside"
 done
 (cd "$work/phone" && zip -Xqr "$out/$name-iOS-unsigned.ipa" Payload)
 (cd "$work/simulator" && zip -Xqr "$out/$name-iOS-Simulator.zip" ./*.app)

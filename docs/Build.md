@@ -22,7 +22,7 @@ The web build is made as small as possible, and linking it takes ten to twenty m
 
 **Android.** The first build creates a signing key in `~/.config/there-was-traffic/signing`. Keep a copy of that folder: an update only installs over the old version if it is signed with the same key. `TRAFFIC_SIGNING` chooses another folder. The key never belongs in this repository.
 
-**iOS.** Both builds are unsigned. To put the game on a phone, open `build/release/ios/There Was Traffic.xcodeproj`, choose your team and run it.
+**iOS.** The build for devices is unsigned. To put the game on a phone, open `build/release/ios/There Was Traffic.xcodeproj`, choose your team and run it. The build for the simulator gets an ad hoc signature, because the system shows no launch screen for an app without one.
 
 ## The website
 

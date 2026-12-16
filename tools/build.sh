@@ -42,7 +42,7 @@ android() {
 }
 
 xcode() { # <folder> <sdk> <destination>
-  local log="$GAME_BUILD_DIR/xcode-$1.log" project
+  local log="$GAME_BUILD_DIR/xcode-$1.log" project app
   project=$(ls -d "$GAME_BUILD_DIR/$1/"*.xcodeproj) # Unity 7 names it after the game, and its scheme too
   # The system wants to know that a controller is welcome
   plutil -replace GCSupportsControllerUserInteraction -bool YES "$GAME_BUILD_DIR/$1/MainApp/Info.plist"
@@ -52,7 +52,10 @@ xcode() { # <folder> <sdk> <destination>
     grep -i -E 'error:|failed' "$log" | cut -c1-260 | tail -30
     exit 1
   }
-  ls -d "$GAME_BUILD_DIR/xcode-$1/Build/Products/Release-$2/"*.app
+  app=$(ls -d "$GAME_BUILD_DIR/xcode-$1/Build/Products/Release-$2/"*.app)
+  # The simulator starts an app without a signature, too, but then it shows black instead of the launch screen
+  [[ "$2" != iphonesimulator ]] || codesign --force --deep --sign - "$app"
+  echo "$app"
 }
 
 for platform in "${@:-all}"; do
