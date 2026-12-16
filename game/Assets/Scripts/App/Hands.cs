@@ -62,7 +62,19 @@ public sealed class Hands
     public float LastInput { get; private set; }
 
     /// <param name="grip">what the player has been using until now</param>
-    public Hands(Grip grip = Grip.Mouse) { for (int i = 0; i <= Max; i++) fingers[i] = new Finger { Id = i, Touch = i > 0 }; Grip = grip == Grip.Mouse && Application.isMobilePlatform ? Grip.Touch : grip; Cursor.visible = !Steers; }
+    public Hands(Grip grip = Grip.Mouse) { for (int i = 0; i <= Max; i++) fingers[i] = new Finger { Id = i, Touch = i > 0 }; Grip = grip == Grip.Mouse && Application.isMobilePlatform ? Grip.Touch : grip; Cursor.visible = !Steers; Meet(); }
+
+    /// <summary>
+    /// Android's Back key sits on a keyboard of its own, and down and up come in the same moment. A key notices something that short only if it has been asked before, so
+    /// the keyboards are asked as soon as they are there. Otherwise the first Back of every game would do nothing.
+    /// </summary>
+    static void Meet()
+    {
+#if UNITY_ANDROID
+        static void Ask(InputDevice device) { if (device is Keyboard k) _ = k.escapeKey.wasPressedThisFrame; }
+        foreach (var device in InputSystem.devices) Ask(device); InputSystem.onDeviceChange += (device, change) => { if (change == InputDeviceChange.Added) Ask(device); };
+#endif
+    }
 
     /// <summary>The mouse (index 0, when there is one) and all fingers on the screen.</summary>
     public ReadOnlySpan<Finger> All => fingers;
