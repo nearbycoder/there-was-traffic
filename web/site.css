@@ -494,9 +494,10 @@ html:not(.js) .shelf { display: none }                     /* the same thirty th
 /* around the corner and on towards the café */
 .slick { position: absolute; z-index: 1; left: calc(var(--x0) + var(--band) * .5 - var(--o) * .44); bottom: calc(var(--u) * .5 - var(--o) * .17); height: calc(var(--o) * .9778); width: calc(var(--o) * 1.4667); background: url(pictures/slime_bend.webp) left bottom / 100% 100% no-repeat; pointer-events: none }
 .slick i { position: absolute; left: 100%; bottom: 0; height: 42%; background: url(pictures/slime_flat.webp) left bottom / auto 100% repeat-x }
-@supports (width: round(1px, 1px)) {                  /* whole pixels, or the three pieces of the trail do not meet: a gap in Chrome, a step in Safari */
+@supports (width: round(1px, 1px)) {                  /* whole pixels, or the three pieces of the trail do not meet: gaps and steps, in Chrome and in Safari */
   .wet i { background-size: 100% round(calc(var(--o) * 2.9333), 1px) }
   .slick { left: round(calc(var(--x0) + var(--band) * .5 - var(--o) * .44), 1px); width: round(calc(var(--o) * 1.4667), 1px) }
+  .slick i { height: round(42%, 1px) }
 }
 html:not(.live) .trail { display: none }
 html:not(.js) .cafe { z-index: 6 }                           /* nobody to make him walk: he passes behind the café and is found sitting at the table */
