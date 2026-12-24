@@ -1,9 +1,11 @@
+using System.Collections.Generic;
 using NUnit.Framework;
 using UnityEngine;
+using UnityEngine.UIElements;
 
 namespace Traffic.Tests;
 
-/// <summary>How big the interface is on all kinds of screens.</summary>
+/// <summary>How big the interface is on all kinds of screens, and where it lets the street through.</summary>
 public sealed class BoardTests
 {
     static readonly float[] wishes = { .85f, 1, 1.2f, 1.4f };
@@ -53,5 +55,14 @@ public sealed class BoardTests
     public void AWindowThatGrows()
     {
         for (int h = 300; h <= 1500; h += 60) { float before = 0; string was = null; for (int w = 320; w <= 3000; w += 4) { var (looks, _, _, scale) = Look(("", w, h, 96, false, default, ""), 1); if (looks == was) { Assert.GreaterOrEqual(scale, before - .001f, $"{w} x {h}"); Assert.Less(scale, before * 1.03f, $"{w} x {h}"); } before = scale; was = looks; } }
+    }
+
+    /// <summary>A click below the last sign is for the street. Whatever else the toolkit puts around a list must not catch it.</summary>
+    [Test]
+    public void OnlyTheSignsAreInTheWay()
+    {
+        var list = new ScrollView(ScrollViewMode.Vertical).Hollow(); var solid = new List<VisualElement>();
+        void Gather(VisualElement e) { if (e is Scroller) return; if (e.pickingMode == PickingMode.Position) solid.Add(e); for (int i = 0; i < e.hierarchy.childCount; i++) Gather(e.hierarchy[i]); }
+        foreach (var mode in new[] { ScrollViewMode.Vertical, ScrollViewMode.Horizontal, ScrollViewMode.Vertical }) { list.mode = mode; solid.Clear(); Gather(list); Assert.AreEqual(1, solid.Count, mode.ToString()); Assert.AreSame(list.contentContainer, solid[0]); }
     }
 }

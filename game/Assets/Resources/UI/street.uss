@@ -209,7 +209,7 @@ Label { margin: 0; padding: 0; white-space: normal; }
 .tall .post { position: absolute; width: 24px; left: 50%; top: -242px; height: 520px; rotate: 90deg; margin-left: -12px; }
 .tall .shop-head { display: none; }
 .tall .signs { position: absolute; left: 0; right: 0; top: 4px; bottom: 0; }
-.tall .signs-in { padding: 14px 10px 6px 10px; flex-direction: row; }
+.tall .signs-in { padding: 14px 10px 6px 10px; flex-direction: row; flex-grow: 0; }
 .tall .sign { width: 204px; margin-right: 8px; translate: 0 150%; transition-property: translate, scale, opacity; transition-duration: 380ms; transition-timing-function: ease-out-back; flex-shrink: 0; }
 .tall .sign.in { translate: 0 0; }
 .tall .sign.done { translate: 0 150%; opacity: 0; transition-delay: 160ms; transition-timing-function: ease-in; }

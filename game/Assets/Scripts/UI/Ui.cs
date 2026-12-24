@@ -61,6 +61,11 @@ public static class Ui
     /// <summary>Makes an element catch the pointer, so that the street behind it does not get it.</summary>
     public static T Solid<T>(this T e) where T : VisualElement { e.pickingMode = PickingMode.Position; return e; }
 
+    /// <summary>
+    /// Lets the pointer through a list wherever nothing is in it. The toolkit puts boxes of its own around what is in a list, and nobody sees them.
+    /// </summary>
+    public static ScrollView Hollow(this ScrollView list) { for (var e = list.contentViewport; e != null; e = e == list ? null : e.hierarchy.parent) e.pickingMode = PickingMode.Ignore; return list; }
+
     /// <summary>Something to press.</summary>
     public static VisualElement Button(string frame, string css, Action tap, params VisualElement[] inside)
     {

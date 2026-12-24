@@ -29,8 +29,9 @@ public sealed class Shop
 
     public Shop(Board board)
     {
-        this.board = board; list = new ScrollView(ScrollViewMode.Vertical) { horizontalScrollerVisibility = ScrollerVisibility.Hidden, verticalScrollerVisibility = ScrollerVisibility.Hidden, pickingMode = PickingMode.Ignore, touchScrollBehavior = ScrollView.TouchScrollBehavior.Elastic, mouseWheelScrollSize = 60 };
-        list.AddToClassList("signs"); list.contentContainer.pickingMode = PickingMode.Ignore; list.contentViewport.pickingMode = PickingMode.Ignore; list.contentContainer.AddToClassList("signs-in");
+        this.board = board; list = new ScrollView(ScrollViewMode.Vertical) { horizontalScrollerVisibility = ScrollerVisibility.Hidden, verticalScrollerVisibility = ScrollerVisibility.Hidden, touchScrollBehavior = ScrollView.TouchScrollBehavior.Elastic, mouseWheelScrollSize = 60 };
+        // Below the last sign there is street, and a click there is as good as anywhere.
+        list.Hollow().AddToClassList("signs"); list.contentContainer.AddToClassList("signs-in");
         post = Ui.Box("post").Frame("fr_post"); fold = Ui.Button("fr_yellow", "fold", Fold, Ui.Pic("ic_arrow", "fold-icon"));
         head = Ui.Box("shop-head", Ui.Pic("ic_roadworks", "shop-icon"), Ui.Text("ROADWORKS", "h shop-name"), Ui.Glyph("pad_lb", "glyph-lb"), Ui.Glyph("pad_rb", "glyph-rb")).Frame("fr_sign").Solid();
         fold.Add(dot = Ui.Box("knob-dot fold-dot", news = Ui.Text("", "h knob-number")).Frame("fr_dot")); fold.Add(Ui.Glyph("pad_view", "glyph-fold")); Root = Ui.Box("shop", post, list, head, fold, Ui.Glyph("pad_lb", "glyph-beam glyph-beam-a"), Ui.Glyph("pad_rb", "glyph-beam glyph-beam-b")); Listen(); board.Resized += Lay; Lay();
